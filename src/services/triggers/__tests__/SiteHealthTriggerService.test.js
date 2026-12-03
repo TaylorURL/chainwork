@@ -13,7 +13,7 @@ import {
   DOMAIN_WARNS_WITHIN_DAYS,
   faultOf,
   urgent,
-} from '../../../adapters/site-health/judge.js'
+} from '../SiteHealthTriggerService.js'
 import { certificateFor, siteHealthSource, visit } from '../../../adapters/site-health/visit.js'
 import { createSources, sweep } from '../../sources/SourceService.js'
 import {
