@@ -9,7 +9,7 @@
  * report did and what breaks the moment a second chain shares a word.
  */
 
-import { defineChain, fromCode } from '../../../core/chains/manifest.js'
+import { defineChain, fromCode } from '../ChainManifest.js'
 import { createChains } from '../../../core/chains/registry.js'
 import {
   BROKEN_SITE,

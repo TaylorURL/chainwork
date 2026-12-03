@@ -8,7 +8,7 @@
  * say the move cost nothing.
  */
 
-import { defineChain, fromCode } from '../../../core/chains/manifest.js'
+import { defineChain, fromCode } from '../../chains/ChainManifest.js'
 import { createChains } from '../../../core/chains/registry.js'
 import { stepOf } from '../../../core/letters/registry.js'
 import {

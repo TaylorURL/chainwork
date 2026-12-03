@@ -7,7 +7,7 @@
  * row. It is refused when the host starts instead.
  */
 
-import { defineChain, fromCode } from '../../../core/chains/manifest.js'
+import { defineChain, fromCode } from '../../chains/ChainManifest.js'
 import {
   ChannelClosed,
   assertChannelsFor,

@@ -40,7 +40,7 @@
  */
 
 import { createLetters, variant } from '../letters/registry.js'
-import { letterIdFor } from './manifest.js'
+import { letterIdFor } from '../../models/chains/ChainManifest.js'
 
 /**
  * The letters one chain registers.

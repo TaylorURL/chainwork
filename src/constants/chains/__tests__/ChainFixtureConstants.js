@@ -9,7 +9,7 @@
  * depends on what a letter says.
  */
 
-import { defineChain, fromCode, fromRow } from '../../../core/chains/manifest.js'
+import { defineChain, fromCode, fromRow } from '../../../models/chains/ChainManifest.js'
 
 const words = name =>
   fromCode(prospect => ({

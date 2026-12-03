@@ -7,13 +7,7 @@
  * where the failure reads as a bad row rather than as a bad chain.
  */
 
-import {
-  CHANNELS,
-  defineChain,
-  fromCode,
-  fromRow,
-  letterIdFor,
-} from '../../../core/chains/manifest.js'
+import { CHANNELS, defineChain, fromCode, fromRow, letterIdFor } from '../ChainManifest.js'
 import {
   cases,
   check,
