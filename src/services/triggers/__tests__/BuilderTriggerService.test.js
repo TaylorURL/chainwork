@@ -40,7 +40,7 @@ check('a builder a small business is fine on is left alone', () => {
     'Shopify',
     'Webflow',
     'WooCommerce 9.1',
-    // Elementor was once misread as old, which would have told a site on a good setup it was outdated.
+    // Elementor runs on WordPress and is a fine setup, so its tag must not read as an old builder.
     'Elementor 3.33.4; features: additional_custom_breakpoints; settings: css_print_method-external',
     'Divi v.4.27',
     'Bricks 1.9',
