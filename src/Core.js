@@ -13,7 +13,7 @@
  * imports the shape half from that file on a server, or asks the engine.
  */
 
-export * from './core/zone.js'
+export * from './utils/time/ZoneUtility.js'
 export * from './core/rows.js'
 export * from './core/timed.js'
 export * from './core/first-names.js'

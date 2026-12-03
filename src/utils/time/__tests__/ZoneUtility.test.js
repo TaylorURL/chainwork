@@ -8,7 +8,7 @@
  * closed, and a later attempt to move it is refused rather than honoured.
  */
 
-import { ZONE, clockIn, installZone } from '../../../core/zone.js'
+import { ZONE, clockIn, installZone } from '../ZoneUtility.js'
 import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 check('it ships set to Central, which is where TaylorURL trades', () =>
