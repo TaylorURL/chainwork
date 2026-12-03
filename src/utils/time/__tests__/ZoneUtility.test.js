@@ -8,8 +8,8 @@
  * closed, and a later attempt to move it is refused rather than honoured.
  */
 
-import { ZONE, clockIn, installZone } from '../../src/core/zone.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+import { ZONE, clockIn, installZone } from '../../../core/zone.js'
+import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 check('it ships set to Central, which is where TaylorURL trades', () =>
   same(ZONE, 'America/Chicago', 'ZONE')
