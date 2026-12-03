@@ -11,7 +11,11 @@
 
 import { createChains } from '../../../core/chains/registry.js'
 import { ENDINGS, dueOn, readyNow } from '../../../engine/due.js'
-import { FIVE, SEGMENTS, segmentOf } from '../../../../test/fixtures/chains.js'
+import {
+  FIVE,
+  SEGMENTS,
+  segmentOf,
+} from '../../../constants/chains/__tests__/ChainFixtureConstants.js'
 import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 const registry = createChains({ chains: FIVE, segments: SEGMENTS, segmentOf })

@@ -11,7 +11,11 @@
 import { defineChain, fromCode } from '../../../core/chains/manifest.js'
 import { createChains } from '../../../core/chains/registry.js'
 import { stepOf } from '../../../core/letters/registry.js'
-import { FOUR, SEGMENTS, segmentOf } from '../../../../test/fixtures/chains.js'
+import {
+  FOUR,
+  SEGMENTS,
+  segmentOf,
+} from '../../../constants/chains/__tests__/ChainFixtureConstants.js'
 
 const words = fromCode(prospect => ({
   subject: `a letter for ${prospect?.name ?? 'a business'}`,
