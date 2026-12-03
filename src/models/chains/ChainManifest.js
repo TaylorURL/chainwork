@@ -1,61 +1,5 @@
-/**
- * What a chain is, as one declaration.
- *
- * A chain used to be spread across a registry of letters, a switch in the send
- * route that said which business was on which chain, a constant holding the
- * days between two letters, and a report that worked out a letter's chain by
- * looking for a word in its name. Adding a fifth meant finding all four.
- *
- * So a chain is written down once instead. `defineChain` takes the whole of
- * one - what puts a business on it, the steps in order, how each step reaches
- * somebody, and what takes a business off it - checks it over, and freezes it.
- * Nothing else has to be edited to add a chain: ./registry.js derives the
- * letters, the families and the lookup from whatever chains it is handed.
- *
- * The checking is strict and it is done at load rather than at send. A chain
- * with two steps on the same day, a step naming no channel, or a second chain
- * claiming an id already taken is a mistake somebody makes while writing one,
- * and the cheapest moment to hear about it is the moment the file is read. A
- * chain that reaches a send run unchecked is a chain that fails per business,
- * at a point where the failure reads as a bad row.
- *
- * ## A step
- *
- * `at` is days after the business's first letter on this chain, so a step that
- * slips over a weekend does not push the ones behind it later. Step one is
- * always day nought.
- *
- * `channel` is how the step reaches somebody - 'email', 'call', 'sms', 'post'.
- * The engine refuses a chain whose channel the host has not registered, rather
- * than skipping the step quietly.
- *
- * `letter` is where the words come from, and there are two kinds. `fromCode`
- * is a function of the business, which is how three of the studio's four
- * chains are written. `fromRow` names a column holding a letter written for
- * that one business ahead of time, which is how the draft preview works: its
- * words are composed on another machine and filed on the row, and a row
- * without a written set is not sent at all rather than sent something
- * generic.
- *
- * ## Two letters at one step
- *
- * A step may carry `variants`, which are letters written for the same day and
- * drawn between by weight. That is how a subject line is tested: the step is
- * one step, the business hears one letter, and which one is a weighted draw.
- * The first variant keeps the step's own slug - and therefore the id already
- * stored - and every one after it names its own.
- *
- * A step with no `variants` is one letter, which is what the studio's four
- * chains are, and reads exactly as it did before the field existed.
- *
- * `id` is the one field that must never move. It is stored on every message
- * ever sent under the step, so a renamed id is a letter whose history is
- * suddenly attributed to nothing. Where a step names none, the id is derived
- * from the chain and the step's slug, and the derivation is fixed for that
- * reason.
- *
- * Strings and pure functions only.
- */
+// A chain as one declaration. defineChain checks it when the file loads, not at send time.
+// `at` counts days from the first letter on the chain, so a late step doesn't push later ones back.
 
 /** The ways a step can reach somebody. A host registers an adapter per channel. */
 export const CHANNELS = Object.freeze(['email', 'call', 'sms', 'post', 'retarget'])
@@ -66,26 +10,14 @@ export const CAP_POLICIES = Object.freeze(['first-step-only', 'every-step', 'nev
 /** The exits every chain has whether it names them or not. */
 export const STANDING_EXITS = Object.freeze(['replied', 'unsubscribed', 'bounced'])
 
-/**
- * Words written in code, as a function of the business.
- *
- * @param {(prospect: object, context: object) => object} write Answers the
- *   subject and the paragraphs, the way the studio's openers do.
- */
+/** Words written in code: `write(prospect, context)` returns the subject and paragraphs. */
 export function fromCode(write) {
   if (typeof write !== 'function') throw new TypeError('fromCode needs a function')
   return Object.freeze({ kind: 'code', write })
 }
 
-/**
- * Words written for one business ahead of time and filed on its row.
- *
- * @param {string} column The column holding them.
- * @param {{version?: number, ready?: (held: object) => boolean}} [what]
- *   `version` is the shape expected, and `ready` is the test a row has to pass
- *   before the step will send; a row that fails it is held rather than sent
- *   something written for nobody.
- */
+// Words written ahead of time for one business, stored in `column` on its row.
+// If `ready(held)` is given and fails, the step is held instead of sent.
 export function fromRow(column, { version = null, ready = null } = {}) {
   if (typeof column !== 'string' || !column) throw new TypeError('fromRow needs a column name')
   if (ready !== null && typeof ready !== 'function') {
@@ -94,17 +26,11 @@ export function fromRow(column, { version = null, ready = null } = {}) {
   return Object.freeze({ kind: 'row', column, version, ready })
 }
 
-/** The slug a step's derived id is built on, which is its own name lower-cased. */
+/** The slug a step's derived id is built on. */
 const slugOf = step => (step.slug ?? '').trim()
 
-/**
- * The id a step is registered under for one segment.
- *
- * Step one takes the chain's id alone, and every step after it takes the
- * chain's id and its own slug. That is exactly how the studio's four letters
- * were already named, which is what lets the manifests take over without a
- * single stored id changing.
- */
+// Step one's id is `segment-chain`, and each later step adds `-slug`.
+// Ids are stored on every sent message, so never change this rule.
 export function letterIdFor(chain, step, segment) {
   const slug = slugOf(step)
   return slug ? `${segment}-${chain}-${slug}` : `${segment}-${chain}`
@@ -237,31 +163,8 @@ function step({
   })
 }
 
-/**
- * One chain, checked and frozen.
- *
- * @param {object} spec
- * @param {string} spec.id Short, stable, and part of every letter id it makes.
- * @param {string} spec.name What a person reads on a report.
- * @param {string} [spec.about] One line on what the chain is for.
- * @param {string} [spec.family] The family its letters group under, which is
- *   its own id unless it says otherwise. The studio's cold intro is the one
- *   chain whose family and id differ, because both are already stored.
- * @param {string|null} [spec.source] The `source` a business carries to be on
- *   this chain. Null means the chain takes whatever no other chain claims,
- *   which is what the cold intro does, and only one chain may be the default.
- * @param {ReadonlyArray<string>|'all'} [spec.segments] The segments its letters
- *   are registered for.
- * @param {object[]} spec.steps In order, first to last.
- * @param {object} [spec.sender] `{ name }` to sign every letter with one name,
- *   the way the preview chain signs them from a person rather than the studio.
- * @param {string} [spec.spendsDailyCap] Which steps count against the day's cap.
- * @param {Array<string|Function>} [spec.exits] What takes a business off the
- *   chain, beyond the three every chain has.
- * @param {number|null} [spec.expiresAfter] Days after the first letter that
- *   whatever the chain built comes down. The preview sets twenty-one.
- * @returns {Readonly<object>}
- */
+// Checks a chain spec and returns it frozen, or throws one error listing every fault.
+// `source: null` makes it the default chain (only one may be); `family` defaults to `id`.
 export function defineChain(spec) {
   const faults = []
   if (!isPlainObject(spec)) throw new TypeError('defineChain takes an object')
