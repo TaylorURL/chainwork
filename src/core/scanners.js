@@ -16,7 +16,7 @@
  * on its agent and its timing alone.
  */
 
-import { timedFetch } from './timed.js'
+import { timedFetch } from '../services/http/TimedFetchService.js'
 
 /**
  * Networks a scanner runs from, by AS number. The owner's name below catches
