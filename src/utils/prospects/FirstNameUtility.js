@@ -1,18 +1,5 @@
-/**
- * First names a mailbox can be greeted by.
- *
- * Only a person's own address is ever written to, and most of those open with
- * a first name: danny@, maria.g@, jsmith@. A letter that says "Hi Danny" reads
- * as written to him, and one that says "Hi Dfence" reads as a machine that
- * guessed. So a name is taken off an address only where it is a name this list
- * knows, and an address it does not recognise is greeted with nothing after
- * the "Hi", which is how a person writes when they do not know the name.
- *
- * The list is the common run of first names in Southeast Texas, English and
- * Spanish alike, in lowercase. It does not try to be complete: a name it
- * misses costs a greeting, and a word it wrongly holds costs a letter that
- * reads as a guess, so the second kind of mistake is the one to avoid.
- */
+// Common first names (Southeast Texas, English and Spanish, lowercase). An address that starts
+// with one is greeted by name; any other gets a plain "Hi", since a wrong name reads as a guess.
 const FIRST_NAMES = new Set(
   `
   aaron abby abel abigail abraham adam adrian adriana adrienne aimee al alan albert alberto
@@ -83,19 +70,8 @@ const FIRST_NAMES = new Set(
     .filter(Boolean)
 )
 
-/**
- * The first name an address opens with, capitalised, or null where the
- * address does not open with one this list knows.
- *
- * The mailbox is split on the separators people put between the parts of a
- * name, and only its first part is read: maria.g@ is Maria, jsmith@ is nothing,
- * and danny2@ is nothing rather than Danny, since the digit says the name was
- * taken and the person settled for a variation, and greeting them by the name
- * alone is a guess about which of them this is.
- *
- * @param {string|null|undefined} email
- * @returns {string|null}
- */
+// The capitalised first name an address starts with, or null. Only the first part is read:
+// maria.g@ is Maria, while jsmith@ and danny2@ give null.
 export function firstNameOf(email) {
   const address = String(email ?? '')
     .trim()
