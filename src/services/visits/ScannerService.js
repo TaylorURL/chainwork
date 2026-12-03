@@ -1,27 +1,9 @@
-/**
- * Whether a visit to a preview came from a person or from the machine that
- * checked the link before a person ever saw it.
- *
- * Mail providers and security gateways open every link in a letter as it
- * arrives: Gmail, Outlook's Safe Links, Proofpoint, Mimecast, Barracuda and the
- * rest. They run a real browser, say they are Chrome on Windows, and sit on the
- * page long enough to pass any timer the page can set, so nothing the page sees
- * tells them apart from a reader. What does is where they run from. A reader is
- * on a home, office or phone network; a scanner is on its owner's own network
- * or a cloud's, and the network says whose it is.
- *
- * The address is looked up through Team Cymru's IP-to-ASN service over DNS, as
- * JSON from a public DNS-over-HTTPS resolver, so it needs no key and no
- * dependency. A lookup that fails says nothing either way: the visit is judged
- * on its agent and its timing alone.
- */
+// Tells whether a preview visit came from a person or from a mail scanner checking the link. Scanners
+// act like browsers but run on vendor or cloud networks, so the network owner is looked up (Team Cymru via DNS).
 
 import { timedFetch } from '../http/TimedFetchService.js'
 
-/**
- * Networks a scanner runs from, by AS number. The owner's name below catches
- * the numbers this list does not know.
- */
+/** Networks scanners run from, by AS number. SCANNER_OWNERS catches the numbers not listed. */
 export const SCANNER_ASNS = new Map([
   [8075, 'Microsoft'],
   [8068, 'Microsoft'],
@@ -110,19 +92,13 @@ async function txt(name, fetcher) {
   return null
 }
 
-/**
- * Who owns the network an address is on.
- *
- * @param {string} address
- * @param {typeof timedFetch} [fetcher]
- * @returns {Promise<{asn: number, owner: string|null}|null>}
- */
+/** Who owns the network an address is on (`{ asn, owner }`), or null if the lookup fails. */
 export async function networkOf(address, fetcher = timedFetch) {
   const name = originName(address)
   if (!name) return null
   const origin = await txt(name, fetcher)
-  // "36040 | 136.22.138.0/24 | US | arin | 2017-08-29"; more than one origin
-  // is space separated before the first bar, and the first will do.
+  // Looks like "36040 | 136.22.138.0/24 | US | arin | 2017-08-29"; with several origins,
+  // the first one before the bar is used.
   const asn = Number(origin?.split('|')[0].trim().split(/\s+/)[0])
   if (!Number.isInteger(asn) || asn <= 0) return null
   // "36040 | US | arin | 2005-08-03 | YOUTUBE - Google LLC, US"
@@ -131,12 +107,7 @@ export async function networkOf(address, fetcher = timedFetch) {
   return { asn, owner }
 }
 
-/**
- * Whose scanner a network is, or null when it is one a person could be on.
- *
- * @param {{asn: number, owner: string|null}|null} network
- * @returns {string|null}
- */
+/** Whose scanner a network is, or null if a person could be on it. */
 export function scannerOf(network) {
   if (!network) return null
   if (network.owner && HOME_UNDER_SCANNER_NAME.test(network.owner)) return null
@@ -150,14 +121,7 @@ export function automatedAgent(agent) {
   return !agent || AUTOMATED_AGENTS.test(agent)
 }
 
-/**
- * Everything the visit's connection says about who is on the other end, for
- * the database to record beside the view and to decide by.
- *
- * @param {string} address
- * @param {string} agent
- * @param {typeof timedFetch} [fetcher]
- */
+/** What a visit's connection says about who is on the other end, for the database to store and decide by. */
 export async function judgeVisit(address, agent, fetcher = timedFetch) {
   const network = await networkOf(address, fetcher)
   const scanner = scannerOf(network)

@@ -1,25 +1,8 @@
-/**
- * The hosts a business does not own, and the reading of a host that decides it.
- *
- * A listing pointing at a Facebook page, a Yelp entry or a Linktree names no
- * site the business controls: the address, the ranking and the shape of the
- * page all belong to whoever runs the platform. Two parts of the project have
- * to agree on that reading. The outreach pipeline uses it to mark a prospect
- * as having no site of its own, which is what routes it past the audit and
- * into the message about a missing site; the console uses it to say the same
- * thing on screen. A second copy of the list is a second answer, so this
- * module is the one both read and carries nothing heavier than strings, which
- * is what lets a browser bundle import it.
- */
+// Hosts a business doesn't own (Facebook pages, Yelp, Linktree). The pipeline and the console both
+// read this one list, so they agree on which businesses have no site. Strings only, for the browser.
 
-/**
- * Booking and ordering platforms.
- *
- * A trade that takes appointments often lists the page a customer books on
- * instead of a site, and that page carries the platform's own support address.
- * Reading one as the business's own site is how a message meant for a barber
- * reaches a scheduling company's help desk.
- */
+// Booking and ordering pages. They show the platform's support address, so reading one as the
+// business's site would send a barber's letter to a scheduling company's help desk.
 export const BOOKING_HOSTS = Object.freeze([
   'booksy.com',
   'vagaro.com',
@@ -57,13 +40,8 @@ export const PORTAL_HOSTS = Object.freeze([
   'sites.google.com',
 ])
 
-/**
- * Hosts that belong to a platform rather than to the business listing them.
- *
- * The list grows by one more entry: a host matches itself and everything
- * underneath it, so 'facebook.com' covers m.facebook.com without a second
- * line.
- */
+// Hosts owned by a platform, not by the business listing them. A host covers everything under
+// it, so 'facebook.com' also matches m.facebook.com.
 export const PLATFORM_HOSTS = [
   'facebook.com',
   'fb.com',
@@ -109,13 +87,8 @@ export function platformOf(host) {
   return PLATFORM_HOSTS.find(root => under(host, root)) ?? null
 }
 
-/**
- * The name a platform is known by, for a sentence that names one.
- *
- * Keyed on the root host in PLATFORM_HOSTS. A host the list knows and this
- * does not is answered with nothing, and the sentence says "the platform",
- * which is true of all of them.
- */
+// The display name for each root host in PLATFORM_HOSTS. A host missing here gets no name,
+// and the sentence says "the platform".
 const PLATFORM_NAMES = {
   'facebook.com': 'Facebook',
   'fb.com': 'Facebook',
