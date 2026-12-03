@@ -9,7 +9,9 @@
   },
   "exports": {
     "./core": "./src/Core.js",
+    "./core/index.js": "./src/Core.js",
     "./engine": "./src/Engine.js",
+    "./engine/index.js": "./src/Engine.js",
     "./core/zone.js": "./src/utils/time/ZoneUtility.js",
     "./core/timed.js": "./src/services/http/TimedFetchService.js",
     "./core/rows.js": "./src/services/db/RowService.js",
