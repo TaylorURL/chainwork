@@ -1,8 +1,8 @@
 // The registry built from the chains, letter for letter. Derived ids must match the ids stored on
 // live messages, and a letter's chain is looked up in a map, not guessed from its name.
 
-import { defineChain, fromCode } from '../ChainManifest.js'
-import { createChains } from '../ChainRegistry.js'
+import { defineChain, fromCode } from '../ChainManifestUtility.js'
+import { createChains } from '../ChainRegistryUtility.js'
 import {
   BROKEN_SITE,
   FIVE,
@@ -19,7 +19,7 @@ import {
   ok,
   refusal,
   same,
-} from '../../../utils/checks/__tests__/CheckUtility.js'
+} from '../../checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
@@ -253,6 +253,6 @@ check("a chain's own exit is carried onto the chain", () =>
   ok(BROKEN_SITE.exits.includes('cert_fixed'), 'the exit was dropped')
 )
 
-await finish({ hint: 'src/models/chains/ChainRegistry.js derives all of this from the manifests.' })
+await finish({ hint: 'src/utils/chains/ChainRegistryUtility.js derives all of this from the manifests.' })
 
 console.log(`chain registry: ${cases.length} checks passed`)

@@ -1,6 +1,6 @@
 // Each refusal is a mistake made while writing a chain file, caught when the file loads.
 
-import { CHANNELS, defineChain, fromCode, fromRow, letterIdFor } from '../ChainManifest.js'
+import { CHANNELS, defineChain, fromCode, fromRow, letterIdFor } from '../ChainManifestUtility.js'
 import {
   cases,
   check,
@@ -8,7 +8,7 @@ import {
   ok,
   refusal,
   same,
-} from '../../../utils/checks/__tests__/CheckUtility.js'
+} from '../../checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const good = {
@@ -268,6 +268,6 @@ check('fromRow refuses an unnamed column', async () =>
   ok(await refusal(() => fromRow('')), 'an empty column was accepted')
 )
 
-await finish({ hint: 'src/models/chains/ChainManifest.js is what decides all of this.' })
+await finish({ hint: 'src/utils/chains/ChainManifestUtility.js is what decides all of this.' })
 
 console.log(`chain manifest: ${cases.length} checks passed`)
