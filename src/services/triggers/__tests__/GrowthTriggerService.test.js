@@ -1,6 +1,6 @@
 /** When the growth trigger calls a business's reviews moving, and when it does not. */
 
-import { growthOf, growthSource } from '../../../adapters/growth/judge.js'
+import { growthOf, growthSource } from '../GrowthTriggerService.js'
 import { cases, check, finish, same } from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const NOW = new Date('2026-10-28T12:00:00Z')
