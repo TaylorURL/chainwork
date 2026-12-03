@@ -8,5 +8,5 @@
  */
 
 export * from './engine/due.js'
-export * from './engine/channels.js'
+export * from './models/channels/ChannelRegistry.js'
 export * from './engine/sources.js'

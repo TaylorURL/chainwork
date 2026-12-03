@@ -13,7 +13,7 @@ import {
   assertChannelsFor,
   closesChannel,
   createChannels,
-} from '../../../engine/channels.js'
+} from '../ChannelRegistry.js'
 import {
   cases,
   check,

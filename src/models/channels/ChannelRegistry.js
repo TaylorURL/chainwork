@@ -30,7 +30,7 @@
  * of why this is not just a function call.
  */
 
-import { CHANNELS } from '../models/chains/ChainManifest.js'
+import { CHANNELS } from '../chains/ChainManifest.js'
 
 /** What a channel has to be before it is registered. */
 function checkChannel(id, channel, faults) {
