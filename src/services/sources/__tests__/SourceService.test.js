@@ -7,8 +7,8 @@
  * the emptying would read from the run rows as ordinary work.
  */
 
-import { createSources, deduped, sweep } from '../../src/engine/sources.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+import { createSources, deduped, sweep } from '../../../engine/sources.js'
+import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 const row = (source, ref, payload = {}) => ({ source, ref, payload })
 
