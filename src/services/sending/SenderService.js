@@ -1,51 +1,5 @@
-/**
- * The addresses a cold letter may leave from, and which one a letter takes.
- *
- * Every cold letter used to leave from one address, and Google judges the
- * domain on a letter's From line and its DKIM signature, so one domain carried
- * every letter's reputation. A domain Google has started rejecting letters
- * from stays rejected while it keeps sending. So there are several, and each
- * letter asks `pickSender` which of them it goes from.
- *
- * An address is either a mailbox of its own or an alias on the studio's
- * Workspace user. A mailbox of its own logs in as itself, with the app password
- * the deployment holds for it under `loginKeyOf(address)`, and so carries its
- * own Gmail sending limit and its own outbound filter; api/outreach/watch.js
- * reads its inbox beside the studio's. An address with no password of its own
- * is an alias, sent under the studio's login and sharing its limit. Either way
- * the From line, the links a letter carries, how many letters it may send in
- * a day and whether it is sending at all are per address. A mailbox of its own
- * may instead send through the Workspace relay; see RELAY.
- *
- * The first address is the one `outreach_settings` names, as it always was.
- * The rest are set on the deployment, so an alias goes live once Google is
- * signing for it and not before:
- *
- *   OUTREACH_SENDERS  Entries split by `;`, each `address|from name|YYYY-MM-DD`,
- *                     the date being the day the address started sending.
- *                     `resting` in place of the date keeps an address on the
- *                     roster for the threads it began and sends no first
- *                     letter from it. An entry naming the first address
- *                     sets its name and day in place of the row's.
- *
- * A letter's choice is settled in this order:
- *
- *   1. A business keeps the address that first wrote to it, so a follow-up
- *      threads under the letter it follows and a reply lands where it is read.
- *      That is the caller's to hold; only a first letter is picked here.
- *   2. An address whose letters bounce is skipped. Over the trailing week, more
- *      than SENDER_BOUNCE_MAX per cent of its letters coming back as hard
- *      bounces or as Google refusing them on the way out - rests it until the
- *      week behind it is clean again.
- *   3. An address keeps to its own day. A new one warms up on WARM_UP, a figure
- *      a week, and the first one sends SENDER_DAILY a day from the start.
- *   4. A business near Baytown is written to from a Baytown name first, and
- *      everybody else from the others, while the preferred ones have room.
- *      Between two that fit equally, the one with more room left goes.
- *
- * Nothing open means nothing is sent, and the letter waits in the queue the
- * way it waits when the mailbox rests.
- */
+// Picks the address each cold letter leaves from, so no single domain carries every letter's reputation.
+// OUTREACH_SENDERS: entries split by `;`, each `address|from name|start date` (or `resting`), plus `|relay` if relayed.
 
 import { readAll } from '../db/RowService.js'
 import { localDay } from '../../utils/sending/ScheduleUtility.js'
@@ -62,11 +16,8 @@ export const SENDER_HEALTH_DAYS = 7
 /** The bounce rate, per cent, above which an address rests. */
 export const SENDER_BOUNCE_MAX = 5
 
-/**
- * The fewest letters a week's rate is judged on. Two bounces out of ten is a
- * fifth of a small number, and resting an address on it would rest every new
- * one in its first week.
- */
+// The fewest letters a week's bounce rate is judged on. Smaller samples would rest every new
+// address in its first week.
 export const SENDER_HEALTH_MIN_SENT = 20
 
 /** Towns whose businesses are written to from a Baytown name first. */
@@ -79,14 +30,8 @@ export const BAYTOWN_AREA = [
   'la porte',
 ]
 
-/**
- * What an OUTREACH_SENDERS entry says after its date for a mailbox of its own
- * that sends through the Workspace SMTP relay, under the studio's login, rather
- * than logging in with a password of its own. Google counts its letters
- * against the mailbox on the From line, so it keeps its own limit, and the
- * Workspace routes a copy of its post to the studio's inbox, which is where
- * api/outreach/watch.js reads it.
- */
+// Written after the date in an OUTREACH_SENDERS entry for a mailbox that sends through the
+// Workspace relay under the studio's login. It keeps its own Gmail limit.
 export const RELAY = 'relay'
 
 /** What OUTREACH_SENDERS says in place of a date for an address set to rest. */
@@ -96,16 +41,8 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 const domainOf = address => String(address).split('@')[1]?.toLowerCase() ?? ''
 
-/**
- * The deployment's added addresses, read from OUTREACH_SENDERS.
- *
- * An entry that does not read as an address, a name and a date is left out
- * rather than guessed at, since a guessed sender is a letter from somewhere
- * Google is not signing for.
- *
- * @param {string} [value]
- * @returns {{address: string, name: string, since: string}[]}
- */
+// The added addresses from OUTREACH_SENDERS. An entry that isn't an address, a name and a date
+// is dropped, not guessed, since Google won't sign for a guessed sender.
 export function sendersOf(value = process.env.OUTREACH_SENDERS || '') {
   return value
     .split(';')
@@ -124,60 +61,38 @@ export function sendersOf(value = process.env.OUTREACH_SENDERS || '') {
     }))
 }
 
-/**
- * The deployment variable holding an address's own app password:
- * OUTREACH_SMTP_PASSWORD_ and the address's domain, upper-cased, with every
- * character that is not a letter or a digit written as an underscore.
- */
+// The env var holding an address's app password: OUTREACH_SMTP_PASSWORD_ plus the address's
+// domain in upper case, with every non-letter, non-digit written as an underscore.
 export const loginKeyOf = address =>
   `OUTREACH_SMTP_PASSWORD_${domainOf(address)
     .toUpperCase()
     .replace(/[^A-Z0-9]/g, '_')}`
 
-/**
- * The login an address sends under when it is a mailbox of its own, or null
- * when it is an alias on the studio's.
- *
- * @returns {{user: string, pass: string}|null}
- */
+/** The login for an address with its own mailbox, or null for an alias on the studio's login. */
 export function loginOf(address, env = process.env) {
   const pass = env[loginKeyOf(address)]
   return pass ? { user: String(address).toLowerCase(), pass } : null
 }
 
-/**
- * The logins of every added address that is a mailbox of its own, which are the
- * inboxes beside the studio's that replies and bounces arrive in.
- */
+/** Logins of the added addresses that have their own mailbox; replies and bounces arrive there. */
 export function ownLogins(value = process.env.OUTREACH_SENDERS || '', env = process.env) {
   return sendersOf(value)
     .map(one => loginOf(one.address, env))
     .filter(Boolean)
 }
 
-/**
- * Whether any added address sends on its own, by a login of its own or the
- * relay, and is not set to rest; such an address can carry a first letter
- * while the studio's mailbox rests.
- */
+// Whether any added address can send on its own (own login or relay, not resting), and so can
+// carry first letters while the studio's mailbox rests.
 export function hasOwnSenders(value = process.env.OUTREACH_SENDERS || '', env = process.env) {
   return sendersOf(value).some(
     one => one.since !== RESTING && (one.relay || loginOf(one.address, env))
   )
 }
 
-/**
- * Whether a domain reads as a Baytown name, which is what a business near
- * Baytown is written to from first.
- */
+/** Whether a domain is a Baytown name, used first for businesses near Baytown. */
 const baytownName = domain => domain.startsWith('baytown')
 
-/**
- * What an address may send on a given day.
- *
- * @param {string|null} since The day it started, or null for the first address.
- * @param {Date} now
- */
+/** How many letters an address may send on `now`'s day: 0 when resting, WARM_UP while new. */
 export function dailyFor(since, now = new Date()) {
   if (since === RESTING) return 0
   if (!since) return SENDER_DAILY
@@ -188,13 +103,8 @@ export function dailyFor(since, now = new Date()) {
   return WARM_UP[Math.min(week, WARM_UP.length - 1)]
 }
 
-/**
- * Every address a letter may leave from, before anything is read about them.
- *
- * @param {object} settings The `outreach_settings` row.
- * @param {{primary: string, origin: string}} fallback The mail login, which is
- *   the first address where the row names none, and the link host it uses.
- */
+// Every address a letter may leave from. The first is `outreach_settings.from_address`
+// (or `primary`); the rest come from OUTREACH_SENDERS.
 export function rosterOf(settings, { primary, origin }, value) {
   const first = String(settings.from_address || primary || '').toLowerCase()
   const roster = []
@@ -223,21 +133,8 @@ export function rosterOf(settings, { primary, origin }, value) {
   return roster
 }
 
-/**
- * The trailing week of each address: letters sent, bounced, and sent today.
- *
- * A bounce is counted against the address the business was last written from
- * inside the week, which is the letter the notice is about. A business that
- * bounces twice bounces once. A refusal at source - Google declining to carry
- * the letter, filed by api/outreach/watch.js as a failed notice - is counted
- * against the address it was sent to, which is the address the letter left
- * from, and as a letter sent as well, since watch.js takes the letter itself
- * back as failed.
- *
- * @param {object} db A service-role client.
- * @param {Date} now
- * @returns {Promise<Map<string, {sent: number, bounced: number, today: number}>>}
- */
+// Each address's past week: letters sent, bounced, and sent today. A bounce counts against the
+// address that last wrote to the business; a Google refusal counts as both sent and bounced.
 export async function senderRecord(db, now = new Date()) {
   const from = new Date(now.getTime() - SENDER_HEALTH_DAYS * DAY_MS).toISOString()
   const today = localDay(now).date
@@ -302,11 +199,7 @@ export async function senderRecord(db, now = new Date()) {
   return record
 }
 
-/**
- * Whether an address is resting on its week, and why.
- *
- * @returns {string|null} The reason, or null when it may send.
- */
+/** Why an address is resting on its past week, or null if it may send. */
 export function restOf({ sent, bounced }) {
   if (sent < SENDER_HEALTH_MIN_SENT) return null
   const rate = (bounced / sent) * 100
@@ -315,12 +208,8 @@ export function restOf({ sent, bounced }) {
     : null
 }
 
-/**
- * The roster as it stands right now, with each address's room for the day.
- *
- * @returns {Promise<{senders: object[], capacity: number}>} `capacity` is the
- *   day's letters across every open address, which bounds the day's cap.
- */
+// Every address with its room for today. `capacity` is the total across open addresses,
+// which limits the day's cap.
 export async function readSenders(db, settings, fallback, now = new Date(), value) {
   const record = await senderRecord(db, now)
   const senders = rosterOf(settings, fallback, value).map(one => {
@@ -342,14 +231,8 @@ export async function readSenders(db, settings, fallback, now = new Date(), valu
   return { senders, capacity }
 }
 
-/**
- * The address a first letter to one business leaves from.
- *
- * @param {object[]} senders `readSenders(...).senders`, whose `today` this
- *   reads; the caller counts a sent letter onto it with `noteSent`.
- * @param {object} prospect Row from `outreach_prospects`.
- * @returns {object|null} The sender, or null when none has room.
- */
+// The address a first letter to `prospect` goes from, or null if none has room. Reads each
+// sender's `today`; the caller adds each sent letter with `noteSent`.
 export function pickSender(senders, prospect) {
   const room = one => one.daily - one.today
   const open = senders.filter(one => one.open && room(one) > 0)
@@ -365,31 +248,17 @@ export function noteSent(sender) {
   if (sender) sender.today += 1
 }
 
-/**
- * The address a business has already been written from, where it is one the
- * roster still knows.
- *
- * @returns {object|null}
- */
+/** The roster entry for the address a business was already written from, or null. */
 export function senderFor(senders, address) {
   const wanted = String(address ?? '').toLowerCase()
   return senders.find(one => one.address === wanted) ?? null
 }
 
-/**
- * Whether a sender goes under the studio's own login, which is the mailbox
- * lib/outreach/sending/mailbox.js rests and counts. A sender with a login of
- * its own, or one the relay carries, answers to its own day instead.
- */
+// Whether a sender uses the studio's own login, the mailbox MailboxService rests and counts.
+// A sender with its own login or the relay has its own daily limit.
 export const studioSender = sender => !sender.login && !sender.relay
 
-/**
- * The roster with the studio's addresses shut while its mailbox is closed, so
- * the others go on carrying their own day.
- *
- * @param {{senders: object[]}} roster `readSenders(...)`.
- * @param {{open: boolean}} mailbox `readMailbox(...)`.
- */
+/** The roster with the studio's own addresses shut while its mailbox rests; the others keep sending. */
 export function withMailbox(roster, mailbox) {
   if (mailbox.open) return roster
   const senders = roster.senders.map(one =>
