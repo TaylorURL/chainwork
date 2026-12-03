@@ -39,7 +39,7 @@
  */
 import { auditScore } from '../prospects/opportunity.js'
 import { isYoung } from '../prospects/youth.js'
-import { LAWSUIT_SOURCE } from '../prospects/lawsuits.js'
+import { LAWSUIT_SOURCE } from '../../utils/prospects/LawsuitUtility.js'
 
 /**
  * What `outreach_prospects.source` says on a row that arrived because somebody
