@@ -21,7 +21,7 @@ export * from './utils/prospects/FirstNameUtility.js'
 export * from './utils/audits/AuditBandUtility.js'
 
 export * from './utils/prospects/OpportunityUtility.js'
-export * from './core/prospects/segments.js'
+export * from './utils/prospects/SegmentUtility.js'
 export * from './utils/prospects/PlatformUtility.js'
 export * from './core/prospects/youth.js'
 export * from './core/prospects/stages.js'

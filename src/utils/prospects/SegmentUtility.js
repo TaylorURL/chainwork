@@ -21,7 +21,7 @@
  * `src/app/utils/outreachOpportunity.js`, and a server dependency here would
  * break that bundle.
  */
-import { hasNoSiteOfItsOwn, opportunityBand } from '../../utils/prospects/OpportunityUtility.js'
+import { hasNoSiteOfItsOwn, opportunityBand } from './OpportunityUtility.js'
 
 /** The segments a prospect can sit in, strongest lead first. */
 export const SEGMENTS = Object.freeze([
