@@ -23,7 +23,14 @@ import {
   reactivationSource,
 } from '../../src/adapters/reactivation/judge.js'
 import { createSources, sweep } from '../../src/engine/sources.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+import {
+  cases,
+  check,
+  finish,
+  ok,
+  refusal,
+  same,
+} from '../../src/utils/checks/__tests__/CheckUtility.js'
 
 const NOW = new Date('2026-10-28T12:00:00Z')
 const ago = days => new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000).toISOString()

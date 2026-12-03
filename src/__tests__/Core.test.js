@@ -10,7 +10,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { cases, check, finish, ok, same } from '../../test/harness/checks.js'
+import { cases, check, finish, ok, same } from '../utils/checks/__tests__/CheckUtility.js'
 
 const root = new URL('../', import.meta.url).pathname
 

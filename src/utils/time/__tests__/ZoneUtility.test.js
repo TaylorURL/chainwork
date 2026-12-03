@@ -9,7 +9,7 @@
  */
 
 import { ZONE, clockIn, installZone } from '../../../core/zone.js'
-import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
+import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 check('it ships set to Central, which is where TaylorURL trades', () =>
   same(ZONE, 'America/Chicago', 'ZONE')

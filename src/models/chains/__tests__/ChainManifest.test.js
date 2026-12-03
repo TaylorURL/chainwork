@@ -14,7 +14,14 @@ import {
   fromRow,
   letterIdFor,
 } from '../../../core/chains/manifest.js'
-import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
+import {
+  cases,
+  check,
+  finish,
+  ok,
+  refusal,
+  same,
+} from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const good = {

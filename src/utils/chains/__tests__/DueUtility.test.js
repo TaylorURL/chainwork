@@ -16,7 +16,7 @@ import {
   SEGMENTS,
   segmentOf,
 } from '../../../constants/chains/__tests__/ChainFixtureConstants.js'
-import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
+import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 const registry = createChains({ chains: FIVE, segments: SEGMENTS, segmentOf })
 const intro = registry.chainById('intro')

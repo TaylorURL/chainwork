@@ -16,7 +16,14 @@ import {
 } from '../../../adapters/site-health/judge.js'
 import { certificateFor, siteHealthSource, visit } from '../../../adapters/site-health/visit.js'
 import { createSources, sweep } from '../../../engine/sources.js'
-import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
+import {
+  cases,
+  check,
+  finish,
+  ok,
+  refusal,
+  same,
+} from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const NOW = new Date('2026-10-28T12:00:00Z')
 const day = n => new Date(Date.UTC(2026, 9, n, 12, 0, 0)).toISOString()

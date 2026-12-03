@@ -1,5 +1,5 @@
 /**
- * The runner every check under scripts/ reports through.
+ * The runner every test reports through.
  *
  * A check is a sentence and whatever decides it. A function is a case: `finish`
  * calls it later, in the order it was checked, and the first assertion to throw

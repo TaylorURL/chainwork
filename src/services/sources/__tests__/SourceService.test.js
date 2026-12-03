@@ -8,7 +8,14 @@
  */
 
 import { createSources, deduped, sweep } from '../../../engine/sources.js'
-import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
+import {
+  cases,
+  check,
+  finish,
+  ok,
+  refusal,
+  same,
+} from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const row = (source, ref, payload = {}) => ({ source, ref, payload })
 

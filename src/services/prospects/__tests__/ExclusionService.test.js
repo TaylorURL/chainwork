@@ -24,7 +24,14 @@ import {
   installOwnDomains,
   ownDomainsHeld,
 } from '../../../core/prospects/exclusions.js'
-import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
+import {
+  cases,
+  check,
+  finish,
+  ok,
+  refusal,
+  same,
+} from '../../../utils/checks/__tests__/CheckUtility.js'
 
 // Asked before anything is installed, and asked now rather than deferred to
 // the run: the installs below happen when this file loads, so a deferred case

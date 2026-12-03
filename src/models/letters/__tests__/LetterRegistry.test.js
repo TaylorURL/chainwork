@@ -21,7 +21,7 @@ const words = fromCode(prospect => ({
   subject: `a letter for ${prospect?.name ?? 'a business'}`,
   paragraphs: ['a paragraph'],
 }))
-import { cases, check, finish, ok, same } from '../../../../test/harness/checks.js'
+import { cases, check, finish, ok, same } from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
 
