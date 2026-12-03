@@ -1,13 +1,4 @@
-/**
- * A business whose reviews have just started moving.
- *
- * A map sweep stores two review counts: the one a business was first filed at
- * and the one it has now. The run between them is the only honest way to tell
- * a business that has just opened from one nobody has got round to reviewing,
- * and a business gaining reviews quickly is one spending money and growing.
- *
- * It needs nothing but the two columns, so the trigger is free.
- */
+// A business whose reviews have just started climbing, read from the first and current review counts.
 
 /** Reviews gained before the run is worth a letter. */
 export const GAINED_ENOUGH = 10
@@ -17,28 +8,15 @@ export const GAINED_SHARE = 0.5
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-/**
- * Whether a business is growing, and by how much.
- *
- * Both tests have to hold. A shop that went from four hundred reviews to four
- * hundred and twelve gained twelve and is not growing; one that went from six
- * to eighteen gained twelve and tripled. The share catches the second and the
- * count keeps the first out, and either on its own reads half the table as
- * growing.
- *
- * @param {object} row Carrying `rating_count`, `rating_count_first` and
- *   `created_at`, which is when the sweep first filed it.
- * @param {Date} now
- * @returns {{fault: string, says: string, gained: number, since: number|null}|null}
- */
+// Whether a business is growing. Both tests must pass: 400 to 412 reviews gains 12 but isn't
+// growing; 6 to 18 gains 12 and triples. Either test alone calls half the table growing.
 export function growthOf(row, now = new Date()) {
   const held = row?.rating_count
   const first = row?.rating_count_first
   if (!Number.isInteger(held) || !Number.isInteger(first)) return null
   const gained = held - first
   if (gained < GAINED_ENOUGH) return null
-  // Measured against where it started, so the share says how much of what it
-  // has now arrived since it was filed.
+  // Measured against the starting count, so the share is how much of today's count is new.
   if (first > 0 && gained / first < GAINED_SHARE) return null
 
   const filed = Date.parse(row?.created_at ?? '')

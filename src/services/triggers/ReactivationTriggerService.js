@@ -1,19 +1,5 @@
-/**
- * A business already on file that was never written to twice.
- *
- * It is the cheapest list there is: every business put aside months ago
- * because its site would not answer, because a rule caught it, or because it
- * simply never replied. Nothing has to be found. The only question is which of
- * them is worth asking again, and the answer turns on how long ago and why.
- *
- * ## Why the reason matters
- *
- * A business put aside because nobody could find an address for it may have
- * published one since, and a business a rule caught may have fallen out of
- * that rule. A business that asked to stop is never on this list, and neither
- * is one somebody took out by hand: a person's own decision is not something
- * for a timer to overturn.
- */
+// Businesses already on file and left alone for RESTS_FOR_DAYS, worth asking again. Never one that
+// asked to stop or that a person took out by hand.
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -27,13 +13,7 @@ export const PICKED_UP_FROM = Object.freeze({
   contacted: 'the business was written to and never replied',
 })
 
-/**
- * Whether a business is worth asking again, and why it was put aside.
- *
- * @param {object} row
- * @param {Date} now
- * @returns {{fault: string, says: string, stage: string, days: number}|null}
- */
+/** Whether a business is worth asking again (`{ fault, says, stage, days }`), or null. */
 export function reactivationOf(row, now = new Date()) {
   // A person's own decision, and a request to stop, are both off limits.
   if (row?.replied_at || row?.unsubscribed_at || row?.suppressed) return null
