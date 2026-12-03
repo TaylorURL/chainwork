@@ -25,7 +25,7 @@
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { cases, check, fail, finish } from '../harness/checks.js'
+import { cases, check, fail, finish } from '../../test/harness/checks.js'
 
 const root = new URL('../../', import.meta.url).pathname
 
@@ -48,7 +48,7 @@ const ADDRESS = /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g
  * The one file allowed to name real mail hosts: the throwaway list, which is a
  * blocklist. Naming them is the whole of what it does.
  */
-const BLOCKLISTS = new Set(['src/core/prospects/address.js'])
+const BLOCKLISTS = new Set(['src/services/prospects/AddressService.js'])
 
 /**
  * Hosts a mailbox may be at because the host is a company rather than a
@@ -95,7 +95,7 @@ for (const path of tree) {
 }
 
 check('the package holds no held-domain list of its own', () => {
-  const source = readFileSync(join(root, 'src/core/prospects/exclusions.js'), 'utf8')
+  const source = readFileSync(join(root, 'src/services/prospects/ExclusionService.js'), 'utf8')
   // The held list is a company that asked not to be written to, and the host
   // installs it. A literal list in here would be that list, published.
   const installed = source.includes('export function installHeldDomains')
