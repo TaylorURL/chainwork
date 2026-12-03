@@ -47,7 +47,7 @@
  * way it waits when the mailbox rests.
  */
 
-import { readAll } from '../../services/db/RowService.js'
+import { readAll } from '../db/RowService.js'
 import { localDay } from '../../utils/sending/ScheduleUtility.js'
 
 /** The most letters an address sends a day once it is warm. */
