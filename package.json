@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "exports": {
-    "./core": "./src/core/index.js",
+    "./core": "./src/Core.js",
     "./core/*": "./src/core/*",
     "./engine": "./src/engine/index.js",
     "./engine/*": "./src/engine/*",
