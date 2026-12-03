@@ -10,7 +10,7 @@
  */
 
 import { createChains } from '../../../models/chains/ChainRegistry.js'
-import { ENDINGS, dueOn, readyNow } from '../../../engine/due.js'
+import { ENDINGS, dueOn, readyNow } from '../DueUtility.js'
 import {
   FIVE,
   SEGMENTS,
