@@ -9,10 +9,10 @@
  * out loud below.
  */
 
-import { createChains } from '../../src/core/chains/registry.js'
-import { ENDINGS, dueOn, readyNow } from '../../src/engine/due.js'
-import { FIVE, SEGMENTS, segmentOf } from '../fixtures/chains.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+import { createChains } from '../../../core/chains/registry.js'
+import { ENDINGS, dueOn, readyNow } from '../../../engine/due.js'
+import { FIVE, SEGMENTS, segmentOf } from '../../../../test/fixtures/chains.js'
+import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 const registry = createChains({ chains: FIVE, segments: SEGMENTS, segmentOf })
 const intro = registry.chainById('intro')
