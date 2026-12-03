@@ -16,7 +16,7 @@
 export * from './utils/time/ZoneUtility.js'
 export * from './services/db/RowService.js'
 export * from './services/http/TimedFetchService.js'
-export * from './core/first-names.js'
+export * from './utils/prospects/FirstNameUtility.js'
 
 export * from './core/audit/bands.js'
 
