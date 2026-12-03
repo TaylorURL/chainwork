@@ -1,27 +1,5 @@
-/**
- * Where businesses come from, behind one shape.
- *
- * A source is whatever finds businesses worth writing to: a sweep of the map,
- * a court docket, a register of filings, a check over sites already on file, a
- * form somebody filled in. Each used to be a program of its own with a timer
- * entry of its own, so adding one meant adding both and remembering to.
- *
- * A source is now `{ id, find }`, and `find` answers rows in one shape:
- *
- *   { source, ref, payload }
- *
- * `source` is what the row is filed under, which is what a chain claims to
- * take that row's businesses. `ref` is the source's own id for the thing -
- * a place id, a docket number, a filing number - so the same thing found twice
- * is one row. `payload` is whatever the row needs.
- *
- * One sweep walks every registered source. A source that fails does not stop
- * the sweep: one refused docket says nothing about the map, and a sweep that
- * stopped at the first failure would be a pipeline one outage could empty.
- * What each source did comes back so the host can record it.
- *
- * Nothing here reaches a network. The sources do, and the host writes them.
- */
+// A source is `{ id, find }`; `find` returns rows shaped `{ source, ref, payload }`.
+// Nothing here touches the network: the host writes the sources.
 
 /** What a found row has to carry before it is handed on. */
 function usable(row) {
@@ -35,11 +13,7 @@ function usable(row) {
   )
 }
 
-/**
- * The sources a host has, checked and frozen.
- *
- * @param {Array<{id: string, find: Function, source?: string}>} sources
- */
+/** Checks the host's sources (each `{ id, find }`, ids unique) and returns them frozen. */
 export function createSources(sources) {
   if (!Array.isArray(sources) || !sources.length) {
     throw new TypeError('createSources needs at least one source')
@@ -63,17 +37,8 @@ export function createSources(sources) {
   })
 }
 
-/**
- * One sweep over every source, or over the ones named.
- *
- * @param {object} what
- * @param {{all: ReadonlyArray<object>}} what.sources What `createSources` returned.
- * @param {string[]} [what.only] The ids to sweep, where the caller wants some.
- * @param {object} [what.context] Handed to each `find`, which is where a host
- *   puts its own clients, keys and settings.
- * @returns {Promise<{found: object[], ran: object[]}>} `found` is every usable
- *   row from every source that answered; `ran` says how each source went.
- */
+// Runs `find(context)` on every source (or only the ids named) and returns { found, ran }.
+// A failed source is recorded in `ran` and the sweep carries on.
 export async function sweep({ sources, only = null, context = {} }) {
   const wanted = only ? sources.all.filter(one => only.includes(one.id)) : sources.all
   const ran = []
@@ -82,9 +47,7 @@ export async function sweep({ sources, only = null, context = {} }) {
     try {
       const rows = (await source.find(context)) ?? []
       const good = rows.filter(usable)
-      // A row the source filed under nothing, or with no id of its own, cannot
-      // be deduped or claimed by a chain, so it is counted and left rather
-      // than written as a business nothing can find again.
+      // A row with no source or ref can't be deduped or claimed by a chain, so it is counted, not kept.
       const dropped = rows.length - good.length
       found.push(...good)
       ran.push({ id: source.id, found: good.length, dropped, error: null })
@@ -97,15 +60,8 @@ export async function sweep({ sources, only = null, context = {} }) {
   return { found, ran }
 }
 
-/**
- * The rows a sweep found, with anything found twice reduced to one.
- *
- * Two sources can name the same business - a court docket and the map both
- * know a shop - and the pair that identifies it is its source and that
- * source's own id for it. The first of a pair stands, since the sources are
- * swept in the order the host registered them and that order is its
- * preference.
- */
+// Removes rows found twice, keyed on `source:ref`. The first one wins, because sources are
+// swept in the order the host registered them.
 export function deduped(found) {
   const held = new Map()
   for (const row of found ?? []) {
