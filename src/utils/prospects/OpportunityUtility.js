@@ -25,7 +25,7 @@
  * is.
  */
 import { FAIR_FLOOR, GOOD_FLOOR } from '../audits/AuditBandUtility.js'
-import { hostOf, platformOf } from '../../core/prospects/platforms.js'
+import { hostOf, platformOf } from './PlatformUtility.js'
 
 /** The bands a prospect can sit in, strongest lead first. */
 export const OPPORTUNITY_BANDS = ['strong', 'fair', 'weak', 'none']
