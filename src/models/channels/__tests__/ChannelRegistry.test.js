@@ -7,14 +7,14 @@
  * row. It is refused when the host starts instead.
  */
 
-import { defineChain, fromCode } from '../../src/core/chains/manifest.js'
+import { defineChain, fromCode } from '../../../core/chains/manifest.js'
 import {
   ChannelClosed,
   assertChannelsFor,
   closesChannel,
   createChannels,
-} from '../../src/engine/channels.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+} from '../../../engine/channels.js'
+import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const sent = []
