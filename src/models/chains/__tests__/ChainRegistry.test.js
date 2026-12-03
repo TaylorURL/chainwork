@@ -10,7 +10,7 @@
  */
 
 import { defineChain, fromCode } from '../ChainManifest.js'
-import { createChains } from '../../../core/chains/registry.js'
+import { createChains } from '../ChainRegistry.js'
 import {
   BROKEN_SITE,
   FIVE,

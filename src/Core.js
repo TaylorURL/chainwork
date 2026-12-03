@@ -36,4 +36,4 @@ export * from './core/sending/replies.js'
 
 export * from './core/letters/registry.js'
 export * from './models/chains/ChainManifest.js'
-export * from './core/chains/registry.js'
+export * from './models/chains/ChainRegistry.js'

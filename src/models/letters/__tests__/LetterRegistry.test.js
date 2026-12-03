@@ -9,7 +9,7 @@
  */
 
 import { defineChain, fromCode } from '../../chains/ChainManifest.js'
-import { createChains } from '../../../core/chains/registry.js'
+import { createChains } from '../../chains/ChainRegistry.js'
 import { stepOf } from '../../../core/letters/registry.js'
 import {
   FOUR,

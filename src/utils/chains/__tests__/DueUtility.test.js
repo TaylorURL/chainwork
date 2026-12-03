@@ -9,7 +9,7 @@
  * out loud below.
  */
 
-import { createChains } from '../../../core/chains/registry.js'
+import { createChains } from '../../../models/chains/ChainRegistry.js'
 import { ENDINGS, dueOn, readyNow } from '../../../engine/due.js'
 import {
   FIVE,

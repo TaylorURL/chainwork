@@ -39,8 +39,8 @@
  * Strings and pure functions only.
  */
 
-import { createLetters, variant } from '../letters/registry.js'
-import { letterIdFor } from '../../models/chains/ChainManifest.js'
+import { createLetters, variant } from '../../core/letters/registry.js'
+import { letterIdFor } from './ChainManifest.js'
 
 /**
  * The letters one chain registers.
