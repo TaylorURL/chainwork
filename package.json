@@ -10,7 +10,7 @@
   "exports": {
     "./core": "./src/Core.js",
     "./core/*": "./src/core/*",
-    "./engine": "./src/engine/index.js",
+    "./engine": "./src/Engine.js",
     "./engine/*": "./src/engine/*",
     "./adapters/*": "./src/adapters/*"
   },

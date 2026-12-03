@@ -7,6 +7,6 @@
  * writes, so the only code that reaches outside a process is the host's own.
  */
 
-export * from './due.js'
-export * from './channels.js'
-export * from './sources.js'
+export * from './engine/due.js'
+export * from './engine/channels.js'
+export * from './engine/sources.js'
