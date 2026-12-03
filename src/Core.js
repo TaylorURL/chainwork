@@ -31,7 +31,7 @@ export * from './utils/prospects/LawsuitUtility.js'
 export * from './constants/sending/SendLimitConstants.js'
 export * from './core/sending/schedule.js'
 export * from './utils/sending/RampUtility.js'
-export * from './core/sending/rank.js'
+export * from './utils/sending/RankUtility.js'
 export * from './core/sending/replies.js'
 
 export * from './models/letters/LetterRegistry.js'

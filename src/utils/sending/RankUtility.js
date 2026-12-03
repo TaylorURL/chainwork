@@ -37,9 +37,9 @@
  * or the environment, because the console bundles this beside the table it draws
  * and a server dependency would break that build.
  */
-import { auditScore } from '../../utils/prospects/OpportunityUtility.js'
-import { isYoung } from '../../utils/prospects/YouthUtility.js'
-import { LAWSUIT_SOURCE } from '../../utils/prospects/LawsuitUtility.js'
+import { auditScore } from '../prospects/OpportunityUtility.js'
+import { isYoung } from '../prospects/YouthUtility.js'
+import { LAWSUIT_SOURCE } from '../prospects/LawsuitUtility.js'
 
 /**
  * What `outreach_prospects.source` says on a row that arrived because somebody
