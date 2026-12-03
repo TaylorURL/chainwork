@@ -7,7 +7,7 @@ import {
   RESTS_FOR_DAYS,
   reactivationOf,
   reactivationSource,
-} from '../../../adapters/reactivation/judge.js'
+} from '../ReactivationTriggerService.js'
 import { createSources, sweep } from '../../sources/SourceService.js'
 import { cases, check, finish, ok, same } from '../../../utils/checks/__tests__/CheckUtility.js'
 
