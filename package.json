@@ -16,7 +16,8 @@
   },
   "files": [
     "src",
-    "README.md",
+    "!src/**/__tests__",
+    "!src/agents",
     "LICENSE.md"
   ],
   "scripts": {
