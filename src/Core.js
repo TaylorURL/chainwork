@@ -25,7 +25,7 @@ export * from './core/prospects/segments.js'
 export * from './core/prospects/platforms.js'
 export * from './core/prospects/youth.js'
 export * from './core/prospects/stages.js'
-export * from './core/prospects/map.js'
+export * from './utils/prospects/MapUtility.js'
 export * from './utils/prospects/LawsuitUtility.js'
 
 export * from './core/sending/limits.js'
