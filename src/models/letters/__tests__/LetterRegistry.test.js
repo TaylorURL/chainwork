@@ -8,16 +8,16 @@
  * say the move cost nothing.
  */
 
-import { defineChain, fromCode } from '../../src/core/chains/manifest.js'
-import { createChains } from '../../src/core/chains/registry.js'
-import { stepOf } from '../../src/core/letters/registry.js'
-import { FOUR, SEGMENTS, segmentOf } from '../fixtures/chains.js'
+import { defineChain, fromCode } from '../../../core/chains/manifest.js'
+import { createChains } from '../../../core/chains/registry.js'
+import { stepOf } from '../../../core/letters/registry.js'
+import { FOUR, SEGMENTS, segmentOf } from '../../../../test/fixtures/chains.js'
 
 const words = fromCode(prospect => ({
   subject: `a letter for ${prospect?.name ?? 'a business'}`,
   paragraphs: ['a paragraph'],
 }))
-import { cases, check, finish, ok, same } from '../harness/checks.js'
+import { cases, check, finish, ok, same } from '../../../../test/harness/checks.js'
 
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
 
