@@ -1,6 +1,6 @@
 /** What the listing trigger files as a fault, and what it refuses to. */
 
-import { listingFaultOf, listingSource } from '../../../adapters/listing/judge.js'
+import { listingFaultOf, listingSource } from '../ListingTriggerService.js'
 import { cases, check, finish, same } from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const NOW = new Date('2026-10-28T12:00:00Z')

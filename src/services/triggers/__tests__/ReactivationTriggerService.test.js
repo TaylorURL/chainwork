@@ -2,7 +2,7 @@
 
 import { builderSource } from '../BuilderTriggerService.js'
 import { growthSource } from '../GrowthTriggerService.js'
-import { listingSource } from '../../../adapters/listing/judge.js'
+import { listingSource } from '../ListingTriggerService.js'
 import {
   RESTS_FOR_DAYS,
   reactivationOf,
