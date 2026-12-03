@@ -1,29 +1,5 @@
-/**
- * Businesses just sued in federal court over their website's accessibility,
- * read off CourtListener's copy of the federal dockets.
- *
- * A suit like this is filed by a blind plaintiff whose screen reader could not
- * use the defendant's site, under nature of suit 446 (Americans with
- * Disabilities - Other). What it leaves the defendant with is a site that has
- * to be brought up to WCAG 2.1 AA, usually on a deadline a settlement sets,
- * which makes a business in that position one that is buying a fix from
- * somebody this month.
- *
- * The search endpoint answers without a token, and it reaches into the text of
- * a complaint wherever the RECAP archive holds one. That is what both reads
- * here lean on. The first asks for 446 suits whose complaint talks about a
- * screen reader and a website, which is the line between a website suit and
- * the far larger number filed over a ramp or a restroom. The second asks one
- * docket for the part of its complaint that names the site, and the snippet
- * that comes back carries the address: "Because Defendant's interactive
- * website, www.example.com, including all portions thereof".
- *
- * A suit whose complaint the archive does not hold matches neither read, so
- * the source only ever files a business whose website the complaint named.
- *
- * Strings and pure functions only, apart from the one fetch helper the job
- * hands in, so the check can read every rule here without the network.
- */
+// Businesses just sued in federal court over website accessibility (nature of suit 446), read from
+// CourtListener. Only suits whose complaint names the website are filed. Pure apart from the fetch passed in.
 
 /** What `outreach_prospects.source` says on a row filed from a lawsuit. */
 export const LAWSUIT_SOURCE = 'courtlistener'
@@ -34,19 +10,12 @@ const SITE = 'https://www.courtlistener.com'
 /** Americans with Disabilities - Other, the nature of suit a Title III website case files under. */
 export const NATURE_OF_SUIT = '446'
 
-/**
- * The words that make a 446 suit a website suit. The screen reader is what
- * every one of these complaints is built on, and requiring the website beside
- * it keeps out the suits over a building whose complaint mentions a site in
- * passing.
- */
+// A 446 suit is a website suit when its complaint mentions a screen reader (or WCAG) and a website.
+// Requiring both leaves out building suits that mention a site in passing.
 export const WEBSITE_SUIT_QUERY =
   '("screen reader" OR "screen-reader" OR "screen-reading" OR "screen reading" OR WCAG) AND (website OR "web site")'
 
-/**
- * Hosts a complaint names that are never the defendant's: the standard, the
- * government's guidance, the court and the tools the complaint cites.
- */
+/** Hosts a complaint names that are never the defendant's: standards, guidance, courts, tools. */
 const NOT_THE_DEFENDANT = [
   'w3.org',
   'ada.gov',
@@ -75,11 +44,8 @@ export function suitsUrl(filedAfter) {
   return `${SEARCH_ENDPOINT}?${params}`
 }
 
-/**
- * The search URL that asks one docket for the words around the site's address.
- * `www` and a scheme first, since the domain alone matches "e-commerce" as
- * readily as it matches the site.
- */
+// The search URL asking one docket for the text around the site's address.
+// Searches `www` and schemes first, since a bare domain also matches words like "e-commerce".
 export function siteUrl(docketId, terms = '(www OR https OR http)') {
   const params = new URLSearchParams({
     type: 'r',
@@ -92,13 +58,8 @@ export function siteUrl(docketId, terms = '(www OR https OR http)') {
 /** The fallback terms for a complaint that wrote the address bare. */
 export const BARE_DOMAIN_TERMS = '(com OR org OR net OR co OR us)'
 
-/**
- * The defendant a case is named for, read off its caption.
- *
- * "Doe v. Riverside Dance Studio, Inc." is plaintiff, then defendant. A caption
- * naming more than one ends on "et al." or "et, al.", which is dropped, since
- * the business the letter is written to is the one named first.
- */
+// The defendant named first in a caption ("Doe v. Riverside Dance Studio, Inc."),
+// with any "et al." dropped.
 export function defendantOf(caseName) {
   const caption = String(caseName ?? '')
   const at = caption.search(/\s+v\.?\s+/i)
@@ -107,21 +68,14 @@ export function defendantOf(caseName) {
   const name = rest
     .replace(/[,\s]*et[,.\s]*al\.?\s*$/i, '')
     .replace(/[\s,]+$/, '')
-    // The full stop an abbreviation ends on stays; one left over from the
-    // caption's own punctuation goes.
+    // Keep the full stop on an abbreviation (Inc.); drop one left from the caption's punctuation.
     .replace(/(?<!\b(?:Inc|Co|Corp|Ltd|Bros))\.$/, '')
     .trim()
   return name || null
 }
 
-/**
- * The defendant's site, read out of a highlighted snippet of its complaint.
- *
- * The snippet marks the matched term inside the address, as in
- * `<mark>www</mark>.soapworks.<mark>example</mark>`, so the marks come out before
- * anything is read. The first host that is not one of the references every
- * complaint cites is the site, and it is returned as an https origin.
- */
+// The defendant's site from a highlighted complaint snippet, as an https origin. The <mark> tags
+// are removed first; hosts the complaint cites as references (NOT_THE_DEFENDANT) are skipped.
 export function websiteIn(snippet) {
   const text = String(snippet ?? '')
     .replace(/<\/?mark>/gi, '')
@@ -131,8 +85,7 @@ export function websiteIn(snippet) {
   )
   for (const match of hosts) {
     const host = match[1].toLowerCase()
-    // A word run into a full stop reads as a host ("Defendant.The"), so a
-    // host has to have been written as one: a scheme, a www, or a known ending.
+    // "Defendant.The" looks like a host, so a host must have a scheme, a www, or a known ending.
     const written =
       /^(?:https?:\/\/|www\.)/i.test(match[0]) ||
       /\.(?:com|org|net|co|us|shop|store|biz|info|nyc|io)$/.test(host)
@@ -152,33 +105,16 @@ export function websiteOfResult(result) {
   return null
 }
 
-/**
- * Whether a home page is a Shopify store.
- *
- * A Shopify store keeps its theme on Shopify's own CDN and sets `Shopify` on
- * the window, and both show in the page it serves whatever domain it is on. A
- * store's fix is inside its Shopify theme rather than a rebuild, which is not
- * the work the studio sells, so a store is filed as skipped rather than
- * written to.
- */
+// Whether a home page is a Shopify store. A store's fix lives in its theme, not a rebuild,
+// so stores are skipped.
 export function isShopify(html) {
   return /cdn\.shopify\.com|shopify\.theme|window\.Shopify\b|myshopify\.com/i.test(
     String(html ?? '')
   )
 }
 
-/**
- * Whether what a site's DNS answers is Shopify's.
- *
- * A Shopify store answers an unfamiliar visitor with a rate-limit page far more
- * often than with its own, and that page carries none of the markers
- * `isShopify` reads, so a store read by its page alone passes as a site that
- * can be rebuilt. Its DNS cannot be turned away: a store's `www` points at
- * `shops.myshopify.com` or its own `*.myshopify.com`, and an apex it serves
- * resolves into Shopify's 23.227.38.0/24.
- *
- * @param {{cnames?: string[], addresses?: string[]}} answer What the host resolved to.
- */
+// Whether a host's DNS answer is Shopify's (a myshopify.com CNAME or 23.227.38.0/24).
+// Needed because Shopify often shows strangers a rate-limit page with no Shopify markers.
 export function isShopifyDns({ cnames = [], addresses = [] } = {}) {
   return (
     cnames.some(name => /(?:^|\.)myshopify\.com\.?$/i.test(String(name))) ||
@@ -186,13 +122,7 @@ export function isShopifyDns({ cnames = [], addresses = [] } = {}) {
   )
 }
 
-/**
- * Whether a site's `/cart.js` is Shopify's cart.
- *
- * Every Shopify store serves its cart as JSON at that path, and a store behind
- * Cloudflare, whose DNS names Cloudflare rather than Shopify, still answers it.
- * No other platform serves a cart there in that shape.
- */
+/** Whether a site's `/cart.js` body is a Shopify cart (works even behind Cloudflare). */
 export function isShopifyCart(body) {
   try {
     const cart = JSON.parse(String(body ?? ''))
@@ -205,12 +135,8 @@ export function isShopifyCart(body) {
 /** Why a store is skipped, in the words the console shows. */
 export const SHOPIFY_REASON = 'Runs on Shopify, so the fix is in its theme rather than a rebuild.'
 
-/**
- * One suit as a prospect row, or null where the caption names no defendant.
- *
- * The docket id is the row's identity: `source_ref` beside `source`, which the
- * table holds unique, so a suit read again on the next run is the same row.
- */
+// One suit as a prospect row, or null if the caption names no defendant.
+// The docket id is `source_ref`, so a suit read again next run is the same row.
 export function prospectOfSuit(result, website) {
   const name = defendantOf(result?.caseName)
   if (!result?.docket_id || !name) return null
@@ -228,10 +154,7 @@ export function prospectOfSuit(result, website) {
   }
 }
 
-/**
- * The court as a letter would name it: "the Southern District of New York"
- * rather than CourtListener's "District Court, S.D. New York".
- */
+/** The court as a letter names it: "the Southern District of New York", not "District Court, S.D. New York". */
 export function courtPhrase(court) {
   const text = String(court ?? '').trim()
   const sided = text.match(/^District Court,\s*([NSEWCM])\.\s*D\.\s*(.+)$/i)
