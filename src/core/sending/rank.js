@@ -38,7 +38,7 @@
  * and a server dependency would break that build.
  */
 import { auditScore } from '../../utils/prospects/OpportunityUtility.js'
-import { isYoung } from '../prospects/youth.js'
+import { isYoung } from '../../utils/prospects/YouthUtility.js'
 import { LAWSUIT_SOURCE } from '../../utils/prospects/LawsuitUtility.js'
 
 /**

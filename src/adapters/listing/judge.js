@@ -22,7 +22,7 @@
  * nobody has.
  */
 
-import { CLOSED_FOR_GOOD, CLOSED_FOR_NOW } from '../../core/prospects/youth.js'
+import { CLOSED_FOR_GOOD, CLOSED_FOR_NOW } from '../../utils/prospects/YouthUtility.js'
 
 /** Photographs below which a listing reads as having none worth showing. */
 export const PHOTOS_EXPECTED = 3
