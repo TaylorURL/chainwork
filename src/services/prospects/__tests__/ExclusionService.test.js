@@ -1,19 +1,5 @@
-/**
- * The domains the host owns or has built, which are the ones no cold letter
- * may ever reach.
- *
- * A client trades in the towns the sourcing searches, under a trade it
- * searches for, so it turns up in the queue like any other business. A letter
- * offering to build the site the studio already built is the one message that
- * costs a relationship rather than a stranger's attention, and it arrives
- * signed by the person they pay.
- *
- * Which domains those are used to be written into this module. It is the
- * host's list, not the package's, so it is installed - and the two lists stay
- * apart, because a domain held at somebody's request and a site the host built
- * are two different reasons and a person reading the console is owed the right
- * one.
- */
+// The host installs its own domains and the sites it built; no cold letter may reach them.
+// They stay apart from the held list so the console shows the right reason for each.
 
 import {
   HELD_REASON,
@@ -33,9 +19,7 @@ import {
   same,
 } from '../../../utils/checks/__tests__/CheckUtility.js'
 
-// Asked before anything is installed, and asked now rather than deferred to
-// the run: the installs below happen when this file loads, so a deferred case
-// would be reading a module somebody had already configured.
+// Checked right away, not deferred: the installs below run when this file loads.
 const beforeLoading = await refusal(() => heldDomainOf('example.com'))
 check('nothing can be judged before the held list has been read', () => {
   ok(beforeLoading, 'it answered with no list loaded')
