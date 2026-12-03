@@ -1,0 +1,8 @@
+{
+  "src": ["src"],
+  "entry": ["src/Core.js", "src/Engine.js"],
+  "acronyms": ["DNS", "MX", "ASN", "URL", "SMS", "API", "RFC"],
+  "names": ["Trenton", "Trent", "Taylor"],
+  "keep": [],
+  "keepWhy": {}
+}
