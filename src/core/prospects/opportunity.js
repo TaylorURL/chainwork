@@ -24,7 +24,7 @@
  * difference in what the message opens on rather than in how strong the lead
  * is.
  */
-import { FAIR_FLOOR, GOOD_FLOOR } from '../audit/bands.js'
+import { FAIR_FLOOR, GOOD_FLOOR } from '../../utils/audits/AuditBandUtility.js'
 import { hostOf, platformOf } from './platforms.js'
 
 /** The bands a prospect can sit in, strongest lead first. */
