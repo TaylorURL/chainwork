@@ -9,8 +9,8 @@
  * report did and what breaks the moment a second chain shares a word.
  */
 
-import { defineChain, fromCode } from '../../src/core/chains/manifest.js'
-import { createChains } from '../../src/core/chains/registry.js'
+import { defineChain, fromCode } from '../../../core/chains/manifest.js'
+import { createChains } from '../../../core/chains/registry.js'
 import {
   BROKEN_SITE,
   FIVE,
@@ -19,8 +19,8 @@ import {
   LAWSUIT,
   SEGMENTS,
   segmentOf,
-} from '../fixtures/chains.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+} from '../../../../test/fixtures/chains.js'
+import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
