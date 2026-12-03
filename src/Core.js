@@ -20,7 +20,7 @@ export * from './utils/prospects/FirstNameUtility.js'
 
 export * from './utils/audits/AuditBandUtility.js'
 
-export * from './core/prospects/opportunity.js'
+export * from './utils/prospects/OpportunityUtility.js'
 export * from './core/prospects/segments.js'
 export * from './core/prospects/platforms.js'
 export * from './core/prospects/youth.js'
