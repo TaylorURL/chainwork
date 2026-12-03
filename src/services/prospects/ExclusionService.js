@@ -18,9 +18,9 @@
  * rather than being weighed again from nothing.
  */
 
-import { bareHost, hostOf, platformOf, under } from './platforms.js'
+import { bareHost, hostOf, platformOf, under } from '../../core/prospects/platforms.js'
 
-export { bareHost, hostOf, platformOf } from './platforms.js'
+export { bareHost, hostOf, platformOf } from '../../core/prospects/platforms.js'
 
 /**
  * Separate towns one host appears in before that host reads as a chain.

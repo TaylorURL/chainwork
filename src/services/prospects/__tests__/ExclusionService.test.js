@@ -23,7 +23,7 @@ import {
   installHeldDomains,
   installOwnDomains,
   ownDomainsHeld,
-} from '../../../core/prospects/exclusions.js'
+} from '../ExclusionService.js'
 import {
   cases,
   check,
