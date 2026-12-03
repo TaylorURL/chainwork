@@ -18,7 +18,7 @@
  * is a different thing from a certificate that has.
  */
 
-import { faultOf, urgent } from '../../services/triggers/SiteHealthTriggerService.js'
+import { faultOf, urgent } from './SiteHealthTriggerService.js'
 
 /** How long one visit may take. */
 export const VISIT_TIMEOUT_MS = 10_000

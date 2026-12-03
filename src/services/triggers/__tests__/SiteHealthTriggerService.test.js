@@ -14,7 +14,7 @@ import {
   faultOf,
   urgent,
 } from '../SiteHealthTriggerService.js'
-import { certificateFor, siteHealthSource, visit } from '../../../adapters/site-health/visit.js'
+import { certificateFor, siteHealthSource, visit } from '../SiteHealthVisitService.js'
 import { createSources, sweep } from '../../sources/SourceService.js'
 import {
   cases,
