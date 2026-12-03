@@ -1,24 +1,9 @@
-/**
- * The runner every test reports through.
- *
- * A check is a sentence and whatever decides it. A function is a case: `finish`
- * calls it later, in the order it was checked, and the first assertion to throw
- * inside it is its failure. Anything else is decided where it stands, which is
- * how a check walking a table or a tree says what held at each row without
- * stopping at the first that did not.
- *
- * A failure is printed the moment it is known and the run carries on, so one
- * pass reports every fault rather than the first. `finish` then ends the process
- * non-zero if anything failed, which is what `npm test` stops on, so the
- * sentence a script closes on is only ever printed by a run in which everything
- * held.
- */
+// The reporter every test uses. A failure prints at once and the run goes on, so one run shows
+// every fault; `finish` exits non-zero if anything failed, which is what `npm test` checks.
 import { basename } from 'node:path'
 import { inspect } from 'node:util'
 
-// Held as the console stood when this loaded. Several checks silence
-// `console.error` while the code under test logs what it is right to log, and a
-// failure found in that stretch still has to reach whoever is reading the run.
+// Saved at load, because some tests silence console.error and failures must still print.
 const print = console.log.bind(console)
 const complain = console.error.bind(console)
 
@@ -33,10 +18,7 @@ function failed(name, cause) {
   complain([`FAIL  ${name}`, ...said.map(line => `      ${line}`)].join('\n'))
 }
 
-/**
- * Checks one thing. `decide` is a function to run later, or a value already
- * known, where anything falsy is the failure.
- */
+/** Checks one thing. `decide` is a function run later or a value now; falsy means failure. */
 export function check(name, decide) {
   if (typeof name !== 'string') {
     throw new TypeError(
@@ -80,11 +62,7 @@ export function report(faults) {
   if (faults.length) throw new Error(faults.join('\n'))
 }
 
-/**
- * What `run` threw, or null when it did not throw. A refusal is often what a
- * case is about, so it is held as a value the case can ask about - its kind, its
- * code, its reason - rather than as a throw that would end the case.
- */
+/** What `run` threw, or null. Returned as a value so a case can check the error. */
 export async function raised(run) {
   try {
     await run()
@@ -104,12 +82,7 @@ export async function refusal(run) {
   return null
 }
 
-/**
- * Runs `run` with `console.error` held back, and answers what it answered. The
- * code under test logs the refusals it is right to log, and a passing run should
- * read as a passing run rather than as a page of the errors it proved were
- * handled.
- */
+/** Runs `run` with console.error silenced, so expected error logs don't clutter a passing run. */
 export async function quietly(run) {
   const held = console.error
   console.error = () => {}
@@ -120,21 +93,11 @@ export async function quietly(run) {
   }
 }
 
-// How far into `cases` the runner has got, so a script can finish one stretch
-// of checks, say what held, and go on to check more without running the first
-// stretch twice.
+/** How many cases have run, so a test can finish one batch and add more without rerunning. */
 let ran = 0
 
-/**
- * Runs every case not yet run, in the order it was checked, and answers how
- * many passed.
- *
- * A case that returns a promise is awaited before the next one starts, and a
- * case that returns nothing is followed straight away, so a run of synchronous
- * cases never yields between two of them. `listed` prints each case as it
- * passes. When anything has failed, the count is followed by `hint`, the line
- * that tells a reader where to look, and the process ends.
- */
+// Runs every case not run yet, in order, and returns how many passed. On any failure it prints
+// `hint` and ends the process non-zero. `listed` prints each case as it passes.
 export function finish({ hint, listed = false } = {}) {
   let passed = 0
   const pass = name => {
