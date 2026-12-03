@@ -67,7 +67,7 @@ export function generatorIn(html) {
 /** The studio named in the footer credit, or null. A closed studio leaves nobody looking after the site. */
 export function creditIn(html) {
   const page = String(html ?? '')
-  // Credit words, then a name starting with a capital, which keeps "site by the owner" out.
+  // Credit words ("site by", "designed by"), then up to four words of a name.
   const found = page.match(
     /\b(?:site|website|design(?:ed)?|develop(?:ed)?|built|made|created)\s+(?:and\s+\w+\s+)?(?:by|:)\s*(?:<[^>]*>\s*)*([A-Z][A-Za-z0-9&.'-]*(?:\s+[A-Z][A-Za-z0-9&.'-]*){0,3})/i
   )
@@ -77,12 +77,7 @@ export function creditIn(html) {
   return /^[A-Z]/.test(name) ? name : null
 }
 
-/**
- * What is worth writing to this business about, or null where nothing is.
- *
- * @param {string} html The page it serves.
- * @returns {{fault: string, says: string, builder: string|null, credit: string|null}|null}
- */
+/** What is worth writing to this business about (`fault`, `says`, `builder`, `credit`), or null. */
 export function builderFaultOf(html) {
   const builder = builderIn(html)
   const generator = generatorIn(html)
