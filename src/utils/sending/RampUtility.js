@@ -59,8 +59,8 @@ import {
   RAMP_STEP_MIN,
   RAMP_STEP_SHARE,
 } from '../../constants/sending/SendLimitConstants.js'
-import { localDay, sendsOn } from './schedule.js'
-import { dayIn } from '../../utils/time/ZoneUtility.js'
+import { localDay, sendsOn } from '../../core/sending/schedule.js'
+import { dayIn } from '../time/ZoneUtility.js'
 
 /** The highest cap the ramp will move to unattended. */
 export const RAMP_CEILING = RAMP_BLIND_MAX
