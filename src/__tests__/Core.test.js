@@ -9,16 +9,17 @@
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
-import { cases, check, finish, ok, same } from '../harness/checks.js'
+import { dirname, join, resolve } from 'node:path'
+import { cases, check, finish, ok, same } from '../../test/harness/checks.js'
 
-const root = new URL('../../src/', import.meta.url).pathname
+const root = new URL('../', import.meta.url).pathname
 
 /** Every .js file under a folder, deepest last, as repo-relative paths. */
 function filesUnder(folder) {
   const found = []
   for (const name of readdirSync(folder).sort()) {
     const path = join(folder, name)
+    if (name === '__tests__' || name === 'agents') continue
     if (statSync(path).isDirectory()) found.push(...filesUnder(path))
     else if (name.endsWith('.js')) found.push(path)
   }
@@ -35,17 +36,15 @@ function filesUnder(folder) {
  * core barrel, and the adapters are server-side by definition.
  */
 const SERVER_ONLY = new Map([
-  ['core/prospects/address.js', 'node:dns/promises'],
-  ['adapters/site-health/visit.js', 'node:tls'],
+  ['services/prospects/AddressService.js', 'node:dns/promises'],
+  ['services/triggers/SiteHealthVisitService.js', 'node:tls'],
 ])
 
-const core = filesUnder(join(root, 'core'))
-const engine = filesUnder(join(root, 'engine'))
-const adapters = filesUnder(join(root, 'adapters'))
+const modules = filesUnder(root)
 
-check('there is a core to check', core.length > 10)
+check('there is a core to check', modules.length > 10)
 
-for (const path of [...core, ...engine, ...adapters]) {
+for (const path of modules) {
   const relative = path.slice(root.length)
   check(`${relative} loads`, async () => {
     const loaded = await import(path)
@@ -53,7 +52,7 @@ for (const path of [...core, ...engine, ...adapters]) {
   })
 }
 
-for (const path of [...core, ...engine, ...adapters]) {
+for (const path of modules) {
   const relative = path.slice(root.length)
   const source = readFileSync(path, 'utf8')
   const builtins = [...source.matchAll(/from '(node:[^']+)'/g)].map(one => one[1])
@@ -65,21 +64,22 @@ for (const path of [...core, ...engine, ...adapters]) {
 }
 
 check('the core barrel leaves the one server-only module out', async () => {
-  const source = readFileSync(join(root, 'core/index.js'), 'utf8')
+  const source = readFileSync(join(root, 'Core.js'), 'utf8')
   for (const module of SERVER_ONLY.keys()) {
-    const name = module.replace(/^core\//, './')
+    const name = `./${module}`
     ok(!source.includes(name), `the barrel exports ${module}, which is not browser-safe`)
   }
 })
 
 check('no core module reaches outside the package', () => {
   const faults = []
-  for (const path of [...core, ...engine, ...adapters]) {
+  for (const path of modules) {
     const source = readFileSync(path, 'utf8')
     for (const [, where] of source.matchAll(/from '([^']+)'/g)) {
       if (where.startsWith('node:')) continue
       if (where.startsWith('.')) {
-        if (where.includes('../../../')) faults.push(`${path.slice(root.length)} imports ${where}`)
+        if (!resolve(dirname(path), where).startsWith(root))
+          faults.push(`${path.slice(root.length)} imports ${where}`)
         continue
       }
       faults.push(`${path.slice(root.length)} imports the package ${where}`)
@@ -89,7 +89,7 @@ check('no core module reaches outside the package', () => {
 })
 
 await finish({
-  hint: 'src/core and src/engine must load standing alone, with no host behind them.',
+  hint: 'src/ must load standing alone, with no host behind them.',
 })
 
 console.log(`core loads: ${cases.length} checks passed`)
