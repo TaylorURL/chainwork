@@ -19,7 +19,7 @@
  */
 
 import { clockIn, instantOf, ZONE } from '../../utils/time/ZoneUtility.js'
-import { SEND_PER_RUN_MAX } from './limits.js'
+import { SEND_PER_RUN_MAX } from '../../constants/sending/SendLimitConstants.js'
 
 // Carried through so a caller reading the window takes the zone from the same
 // module it read the window from.

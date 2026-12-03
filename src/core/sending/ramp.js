@@ -58,7 +58,7 @@ import {
   RAMP_MIN_SENDS,
   RAMP_STEP_MIN,
   RAMP_STEP_SHARE,
-} from './limits.js'
+} from '../../constants/sending/SendLimitConstants.js'
 import { localDay, sendsOn } from './schedule.js'
 import { dayIn } from '../../utils/time/ZoneUtility.js'
 
