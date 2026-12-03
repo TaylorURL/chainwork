@@ -33,8 +33,8 @@
  */
 
 import { Resolver } from 'node:dns/promises'
-import { hostOf, platformOf } from './platforms.js'
-import { heldDomainOf } from './exclusions.js'
+import { hostOf, platformOf } from '../../core/prospects/platforms.js'
+import { heldDomainOf } from '../../core/prospects/exclusions.js'
 
 /** The longest address any mail server accepts, from RFC 5321. */
 const ADDRESS_MAX = 254

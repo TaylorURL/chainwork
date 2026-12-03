@@ -59,7 +59,7 @@
  * the mailbox everywhere rather than only where no process remembers it.
  */
 
-import { Undeliverable } from '../prospects/address.js'
+import { Undeliverable } from '../../services/prospects/AddressService.js'
 
 const HOUR_MS = 60 * 60 * 1000
 
