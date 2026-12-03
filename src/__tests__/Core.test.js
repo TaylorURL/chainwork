@@ -11,7 +11,7 @@ function filesUnder(folder) {
   const found = []
   for (const name of readdirSync(folder).sort()) {
     const path = join(folder, name)
-    if (name === '__tests__' || name === 'agents') continue
+    if (name === '__tests__') continue
     if (statSync(path).isDirectory()) found.push(...filesUnder(path))
     else if (name.endsWith('.js')) found.push(path)
   }

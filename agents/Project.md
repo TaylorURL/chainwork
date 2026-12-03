@@ -14,7 +14,7 @@ A library of outreach chains: one file describes a chain, and one engine runs ev
 - `services/triggers/` holds the trigger sources. Only `SiteHealthVisitService.js` opens a socket.
 - A caller imports only from the layer beneath it: the triggers use the engine and the core, the engine uses the core, and the core uses nothing outside itself.
 - Hosts import files by the old subpaths in package.json `exports` (for example `chainwork/core/prospects/address.js`). When a file moves, map its old subpath to the new file in the same commit, or the host breaks on its next version bump.
-- Tests and these notes don't ship: package.json `files` leaves out `__tests__` and `src/agents`.
+- Tests and these notes don't ship: package.json `files` leaves out `__tests__` and does not list `agents`.
 
 ## A chain
 
