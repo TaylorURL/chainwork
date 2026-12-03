@@ -1,11 +1,4 @@
-/**
- * A chain declaration is checked when it is written, not when it sends.
- *
- * Every refusal here is a mistake somebody makes while writing a manifest, and
- * the cheapest moment to hear about it is the moment the file is read. A chain
- * that reaches a send run unchecked fails one business at a time, at a point
- * where the failure reads as a bad row rather than as a bad chain.
- */
+// Each refusal is a mistake made while writing a chain file, caught when the file loads.
 
 import { CHANNELS, defineChain, fromCode, fromRow, letterIdFor } from '../ChainManifest.js'
 import {
@@ -23,8 +16,6 @@ const good = {
   name: 'Introduction',
   steps: [{ at: 0, channel: 'email', letter: words }],
 }
-
-// ── What a valid chain comes back as ────────────────────────────────────
 
 check('a chain comes back frozen', () => {
   const chain = defineChain(good)
@@ -70,8 +61,6 @@ check('nothing expires unless the chain says it does', () =>
   same(defineChain(good).expiresAfter, null, 'expiresAfter')
 )
 
-// ── Ids ─────────────────────────────────────────────────────────────────
-
 check('step one is registered under the chain id alone', () =>
   same(letterIdFor('intro', { slug: '' }, 'scored'), 'scored-intro', 'id')
 )
@@ -87,8 +76,6 @@ check('a step may state an id outright, for one already stored', () => {
   })
   same(chain.steps[0].id, 'a-name-from-before', 'id')
 })
-
-// ── What is refused ─────────────────────────────────────────────────────
 
 const refuses = (what, spec, saying) =>
   check(`a chain ${what} is refused`, async () => {
@@ -189,8 +176,6 @@ check('a step may reach somebody without words, where the channel carries none',
   same(chain.steps[1].letter, null, 'letter')
 })
 
-// ── Two letters at one step ─────────────────────────────────────────────
-
 check('a step with no variants is one letter, reading as it always did', () => {
   const chain = defineChain(good)
   same(chain.steps[0].variants.length, 1, 'letters at the step')
@@ -261,8 +246,6 @@ refuses(
 check('every channel a step may name is one a host can register', () =>
   same(CHANNELS.includes('email') && CHANNELS.includes('call'), true, 'channels')
 )
-
-// ── Where the words come from ───────────────────────────────────────────
 
 check('fromCode holds the function that writes the letter', () => {
   const held = fromCode(() => ({ subject: 'a', paragraphs: [] }))

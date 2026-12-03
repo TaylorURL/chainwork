@@ -1,13 +1,5 @@
-/**
- * Four chains shaped exactly like TaylorURL's, with placeholder words.
- *
- * The ids, the families, the sources, the day offsets and the per-step
- * footers are the studio's real ones, because the ids are stored on live
- * messages and the whole point of the manifests is that they take over without
- * a single stored id moving. The paragraphs are placeholders: a package's test
- * suite has no business holding one studio's sales copy, and nothing here
- * depends on what a letter says.
- */
+// Four chains with the real ids, families, sources and day offsets, since stored ids must match.
+// The words are placeholders: nothing here depends on what a letter says.
 
 import { defineChain, fromCode, fromRow } from '../../../models/chains/ChainManifest.js'
 
@@ -76,7 +68,7 @@ export const NEW_BUSINESS = defineChain({
   steps: [{ at: 0, channel: 'email', letter: words('New business'), plain: true }],
 })
 
-/** A chain with a call in the middle, which is what the email-only one could not do. */
+/** A chain with a call in the middle. */
 export const BROKEN_SITE = defineChain({
   id: 'broken-site',
   name: 'Broken site',
@@ -98,9 +90,9 @@ export const BROKEN_SITE = defineChain({
 export const FOUR = Object.freeze([INTRODUCTION, LAWSUIT, PREVIEW, NEW_BUSINESS])
 export const FIVE = Object.freeze([...FOUR, BROKEN_SITE])
 
-/** The studio's segments, in the order its registry lists them. */
+/** The segments the chains register for, in registry order. */
 export const SEGMENTS = Object.freeze(['scored', 'social', 'unmeasured'])
 
-/** A stand-in for how a row's segment is read, which the core does for real. */
+/** A simple stand-in for how a row's segment is read. */
 export const segmentOf = row =>
   row?.site_kind === 'social' ? 'social' : row?.audit_score == null ? 'unmeasured' : 'scored'

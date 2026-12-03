@@ -1,27 +1,5 @@
-/**
- * Proves the package carries nothing about a customer that a stranger may not
- * read.
- *
- * Every other check here asks whether the code is right. This one asks who is
- * named in it, because those are different questions and only one of them is
- * answered by the tests passing.
- *
- * Three kinds of fact may never be written into a source file: a payment
- * processor's id, which says which record in an account a person is; an
- * address at a domain nobody here owns, which is somebody's mailbox; and a
- * held domain, which is a company that asked not to be written to - the one
- * list where being on it at all is the sensitive part. This package holds no
- * held list by design, since the host installs it, so what is left to check is
- * the first two.
- *
- * What passes is a name nobody can own. RFC 2606 reserves example.com and the
- * .example, .test, .invalid and .localhost top levels precisely so a fixture
- * can name a business without naming a business, and a fixture using them
- * cannot collide with a real company however it is edited later.
- *
- * The one allowance is about companies rather than people: a mail host on the
- * throwaway list, which is a blocklist and useless without the real names.
- */
+// The package names no customer: no payment processor ids and no mailbox outside reserved domains
+// (RFC 2606 example.com, .test and the like). The throwaway blocklist is the one allowed file.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -44,22 +22,11 @@ const STRIPE_ID = /\b(cus|sub|in|pi|cs|prod|price|ch|card|pm)_[A-Za-z0-9]{14,}\b
 /** Anything shaped like a mailbox. */
 const ADDRESS = /\b[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+\.)+[A-Za-z]{2,}\b/g
 
-/**
- * The one file allowed to name real mail hosts: the throwaway list, which is a
- * blocklist. Naming them is the whole of what it does.
- */
+/** The one file allowed to name real mail hosts: the throwaway-domain blocklist. */
 const BLOCKLISTS = new Set(['src/services/prospects/AddressService.js'])
 
-/**
- * Hosts a mailbox may be at because the host is a company rather than a
- * person: a vendor the code reaches, or a service it reads pages from.
- *
- * It is empty, and that is the state to keep it in. The extraction carried no
- * address at all out of the studio - every mailbox in the letters, the bio and
- * the sign-off stayed behind with the words - so any name that needs adding
- * here later is a mailbox that has just arrived, and adding it is a decision
- * rather than a formality.
- */
+// Hosts a mailbox may be at because the host is a company (a vendor or service), not a person.
+// Keep it empty: adding one should be a deliberate decision.
 const VENDORS = new Set([])
 
 const files = (dir, found = []) => {
@@ -96,8 +63,7 @@ for (const path of tree) {
 
 check('the package holds no held-domain list of its own', () => {
   const source = readFileSync(join(root, 'src/services/prospects/ExclusionService.js'), 'utf8')
-  // The held list is a company that asked not to be written to, and the host
-  // installs it. A literal list in here would be that list, published.
+  // The host installs the held list; a list written in here would publish it.
   const installed = source.includes('export function installHeldDomains')
   if (!installed) throw new Error('the held list is no longer installed by the host')
 })

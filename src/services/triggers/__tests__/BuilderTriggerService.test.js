@@ -40,9 +40,7 @@ check('a builder a small business is fine on is left alone', () => {
     'Shopify',
     'Webflow',
     'WooCommerce 9.1',
-    // A real run over the studio's own rows read this one and called the site
-    // worth replacing, which would have been a letter telling somebody on a
-    // perfectly good setup that their site was old.
+    // Elementor was once misread as old, which would have told a site on a good setup it was outdated.
     'Elementor 3.33.4; features: additional_custom_breakpoints; settings: css_print_method-external',
     'Divi v.4.27',
     'Bricks 1.9',

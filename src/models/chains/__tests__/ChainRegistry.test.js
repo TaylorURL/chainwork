@@ -1,13 +1,5 @@
-/**
- * The registry derived from the manifests, letter for letter.
- *
- * Two things are being proved. The first is that the ids the manifests produce
- * are the ids TaylorURL already stores on live messages: a derivation that
- * renamed one would detach every message ever sent under it from the letter
- * that sent it. The second is that the chain a letter belongs to is looked up
- * rather than guessed from a word in its name, which is what the studio's
- * report did and what breaks the moment a second chain shares a word.
- */
+// The registry built from the chains, letter for letter. Derived ids must match the ids stored on
+// live messages, and a letter's chain is looked up in a map, not guessed from its name.
 
 import { defineChain, fromCode } from '../ChainManifest.js'
 import { createChains } from '../ChainRegistry.js'
@@ -32,9 +24,7 @@ import {
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
 
-// ── The ids the studio already stores ───────────────────────────────────
-
-/** Exactly what TaylorURL's hand-written registry produced, in its order. */
+/** The ids already stored on live messages, in registry order. */
 const STUDIO_IDS = [
   'scored-intro',
   'social-intro',
@@ -106,8 +96,6 @@ check('a step that drops the unsubscribe line passes that to its letters', () =>
   )
 )
 
-// ── The chain a letter belongs to is looked up ──────────────────────────
-
 check('a letter id answers with its own chain', () => {
   same(built.chainOf('scored-intro').id, 'intro', 'intro')
   same(built.chainOf('unmeasured-lawsuit-follow-up').id, 'lawsuit', 'lawsuit')
@@ -118,8 +106,7 @@ check('an id nothing knows answers with nothing, rather than with a guess', () =
 )
 
 check('a chain that shares a word with another is told apart from it', () => {
-  // The studio's report decided a letter's chain by asking whether its id
-  // held the string 'lawsuit'. Both of these do, and they are two chains.
+  // Both ids contain 'lawsuit', but they belong to two different chains.
   const appeal = defineChain({
     id: 'lawsuit-appeal',
     name: 'Lawsuit appeal',
@@ -134,8 +121,6 @@ check('a chain that shares a word with another is told apart from it', () => {
   same(two.chainOf('scored-lawsuit').id, 'lawsuit', 'the suit letter')
   same(two.chainOf('scored-lawsuit-appeal').id, 'lawsuit-appeal', 'the appeal letter')
 })
-
-// ── Which chain a business is on ────────────────────────────────────────
 
 check('a business is on the chain claiming its source', () => {
   same(built.chainFor({ source: 'lawsuits' }).id, 'lawsuit', 'a sued business')
@@ -153,8 +138,6 @@ check('the default chain is the one naming no source', () =>
   same(built.defaultChain.id, 'intro', 'defaultChain')
 )
 
-// ── The days, read off each chain rather than off one constant ──────────
-
 check('each chain states its own days', () => {
   same(built.dueAt(built.chainById('intro'), 2), 14, 'the cold intro reminder')
   same(built.dueAt(built.chainById('preview'), 2), 3, "the preview's first follow-up")
@@ -171,8 +154,6 @@ check('the gap before a step is the days between it and the one before', () => {
   same(built.gapBefore(built.chainById('intro'), 2), 14, 'the fortnight')
   same(built.gapBefore(built.chainById('intro'), 1), null, 'before the first')
 })
-
-// ── Chains that cannot stand together ───────────────────────────────────
 
 const refuses = (what, chains, saying) =>
   check(`${what} is refused`, async () => {
@@ -242,8 +223,6 @@ check('a registry with no segments is refused', async () =>
   )
 )
 
-// ── A chain whose segments are narrowed ─────────────────────────────────
-
 check('a chain written for one segment registers for that one alone', () => {
   const scoredOnly = defineChain({
     id: 'scored-only',
@@ -261,8 +240,6 @@ check('a chain written for one segment registers for that one alone', () => {
   same(its.length, 1, 'letters')
   same(its[0].segment, 'scored', 'segment')
 })
-
-// ── A chain with a call in it ───────────────────────────────────────────
 
 check('a chain can reach somebody by something other than a letter', () => {
   const five = createChains({ chains: FIVE, segments: SEGMENTS, segmentOf })

@@ -1,12 +1,5 @@
-/**
- * What the broken-site chain fires on.
- *
- * The checks that matter are the ones about what is *not* a fault. The obvious
- * version of this reads a redirect, a slow answer and a page that refuses a
- * robot as sites being down, and each of those would produce a letter telling
- * somebody their working site was broken - which is the one letter on this
- * chain that costs a reputation rather than an afternoon.
- */
+// What the broken-site chain fires on, and above all what it must not: a redirect, a slow answer
+// or a bot refusal is never a broken site.
 
 import {
   CERT_WARNS_WITHIN_DAYS,
@@ -27,8 +20,6 @@ import {
 
 const NOW = new Date('2026-10-28T12:00:00Z')
 const day = n => new Date(Date.UTC(2026, 9, n, 12, 0, 0)).toISOString()
-
-// ── What is a fault ─────────────────────────────────────────────────────
 
 check('an expired certificate is a fault, and says how long ago', () => {
   const fault = faultOf({ status: 200, certificate: { expiresAt: day(1) }, now: NOW })
@@ -81,8 +72,6 @@ check('a domain with longer left than the warning is no fault', () => {
   same(faultOf({ status: 200, domainExpiresAt: later, now: NOW }), null, 'the fault')
 })
 
-// ── What is deliberately not a fault ────────────────────────────────────
-
 check('a working site is no fault', () =>
   same(faultOf({ status: 200, now: NOW }), null, 'the fault')
 )
@@ -112,8 +101,6 @@ check('faultOf refuses to work without the moment it is asked about', async () =
   ok(await refusal(() => faultOf({ status: 500 })), 'it answered anyway')
 )
 
-// ── Which faults jump the queue ─────────────────────────────────────────
-
 check('what a customer is meeting now does not wait', () => {
   same(urgent({ fault: 'certificate-expired' }), true, 'an expired certificate')
   same(urgent({ fault: 'server-error' }), true, 'a page that errors')
@@ -125,8 +112,6 @@ check('a warning is worth a letter but does not jump the queue', () => {
   same(urgent({ fault: 'domain-expiring' }), false, 'a domain about to lapse')
   same(urgent(null), false, 'nothing wrong')
 })
-
-// ── A visit ─────────────────────────────────────────────────────────────
 
 check('a visit reads the status and the handshake', async () => {
   const seen = await visit('example.test', {
@@ -182,8 +167,6 @@ check('a host that does not read as one is not dialled', async () =>
     'the certificate'
   )
 )
-
-// ── The source ──────────────────────────────────────────────────────────
 
 const sites = [
   { id: 'broken', website: 'broken.test' },

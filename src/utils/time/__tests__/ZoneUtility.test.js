@@ -1,12 +1,5 @@
-/**
- * The zone a schedule is read in, and why it closes.
- *
- * The zone is a fact about the host, so it can be moved. What it cannot do is
- * move halfway through a day: a schedule laid out in one zone and read back in
- * another is a day of letters at the wrong hour, and the reading that spots it
- * is the one nobody does. So the first time anything reads a time, the zone is
- * closed, and a later attempt to move it is refused rather than honoured.
- */
+// The zone can be set at startup, but not after anything has read a time, so a schedule never
+// changes zones partway through a day.
 
 import { ZONE, clockIn, installZone } from '../ZoneUtility.js'
 import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'

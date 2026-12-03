@@ -1,13 +1,4 @@
-/**
- * What a business is owed next, and when.
- *
- * This is the arithmetic that replaces one constant holding a fortnight for
- * two chains, a separate array holding three, eight and eighteen for a third,
- * and nothing at all for the fourth. Each chain now states its own days, so
- * the checks here are mostly about reading them back - and about the two
- * places the studio's version and this one disagree, both of which are stated
- * out loud below.
- */
+// What a business is owed next, and when. Each chain states its own days.
 
 import { createChains } from '../../../models/chains/ChainRegistry.js'
 import { ENDINGS, dueOn, readyNow } from '../DueUtility.js'
@@ -28,8 +19,6 @@ const day = n => new Date(Date.UTC(2026, 9, n, 15, 0, 0))
 const sentOn = (step, n) => ({ step, sent_at: day(n).toISOString() })
 const business = { id: 'a', name: 'A Shop' }
 
-// ── Nothing sent yet ────────────────────────────────────────────────────
-
 check('a business nothing has been sent is owed its first step, at once', () => {
   const owed = dueOn({ chain: intro, prospect: business, sent: [], now: day(1) })
   same(owed.owed, 1, 'the step owed')
@@ -38,8 +27,6 @@ check('a business nothing has been sent is owed its first step, at once', () => 
   same(owed.dueAt, null, 'a first letter has no calendar day')
   same(owed.startedAt, null, 'startedAt')
 })
-
-// ── Each chain's own days ───────────────────────────────────────────────
 
 check("the cold intro's reminder falls due a fortnight after the first letter", () => {
   const sent = [sentOn(1, 1)]
@@ -91,12 +78,8 @@ check('a chain ends when its last step has gone', () => {
   same(owed.ended, ENDINGS.COMPLETE, 'ended')
 })
 
-// ── Counted from the first letter, not the last ─────────────────────────
-
 check('a late step does not push the steps behind it later', () => {
-  // The studio counted the gap from the moment a business was last written to,
-  // so a letter held back a day moved every letter behind it a day later. Here
-  // step two going out four days late leaves step three on its own day.
+  // Step two went out four days late, and step three still falls on its own day.
   const late = [sentOn(1, 1), sentOn(2, 8)]
   const third = dueOn({ chain: preview, prospect: business, sent: late, now: day(9) })
   same(third.owed, 3, 'the step owed')
@@ -127,8 +110,6 @@ check('a send with no moment on it is passed over rather than read as now', () =
   })
   same(owed.owed, 1, 'still owed its first step')
 })
-
-// ── What ends a chain ───────────────────────────────────────────────────
 
 for (const [column, ending] of [
   ['replied_at', ENDINGS.REPLIED],
@@ -190,8 +171,7 @@ check('a chain with no expiry never expires, it only runs out of steps', () => {
     ENDINGS.COMPLETE,
     'the cold intro'
   )
-  // The preview would have expired on day twenty-one; the intro has no expiry
-  // and simply ends when its last step has gone.
+  // The preview expires on day 21; the intro has no expiry and ends after its last step.
   same(
     dueOn({ chain: preview, prospect: business, sent: [sentOn(1, 1)], now: day(400) }).ended,
     ENDINGS.EXPIRED,
@@ -217,8 +197,6 @@ check('dueOn refuses to work without the moment it is being asked about', async 
   )
 )
 
-// ── A step that is not a letter ─────────────────────────────────────────
-
 check('a call is a step like any other and falls due on its own day', () => {
   const owed = dueOn({ chain: broken, prospect: business, sent: [sentOn(1, 1)], now: day(6) })
   same(owed.owed, 2, 'the step owed')
@@ -238,8 +216,6 @@ check('a letter after a call falls due counted from the first letter', () => {
   same(owed.ready, true, 'ready on day fourteen')
 })
 
-// ── Everybody ready at once ─────────────────────────────────────────────
-
 const rows = [
   { id: 'new', name: 'New', source: 'places' },
   { id: 'waiting', name: 'Waiting', source: 'places' },
@@ -258,9 +234,8 @@ check('only the businesses actually ready come back', () => {
   const ready = readyNow({ registry, prospects: rows, sent, now: day(15) }).map(
     one => one.prospect.id
   )
-  // The preview's second letter fell due on day three and the intro's reminder
-  // on day fourteen, so the preview leads; the business owed a first letter
-  // has no calendar day and comes last.
+  // The preview's second letter fell due on day 3 and the intro's reminder on day 14, so the
+  // preview leads; the business owed a first letter has no day and comes last.
   same(ready.join(' '), 'preview-due due new', 'the businesses ready')
 })
 

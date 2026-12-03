@@ -1,12 +1,5 @@
-/**
- * Which letter a business is given, through a registry built from manifests.
- *
- * Every rule here is TaylorURL's, unchanged: the weighted draw, the stamp a
- * business keeps while its family still sends, the family a chain goes on in,
- * the guard that will not let a segment be left with nothing live. What
- * changed is only where the letters came from, so these are the checks that
- * say the move cost nothing.
- */
+// Which letter a business gets: the weighted draw, the letter it keeps, the family it stays in,
+// and the guard against leaving a segment with nothing live.
 
 import { defineChain, fromCode } from '../../chains/ChainManifest.js'
 import { createChains } from '../../chains/ChainRegistry.js'
@@ -36,8 +29,6 @@ const sued = {
   case_filed_on: '2026-09-01',
 }
 
-// ── A first letter ──────────────────────────────────────────────────────
-
 check('a business off the map is given the first chain’s first letter', () =>
   same(built.pickVariant(scored).id, 'scored-intro', 'the letter')
 )
@@ -56,8 +47,6 @@ check('a letter is only drawn for the segment it is written for', () => {
   same(built.pickVariant(social).id, 'social-intro', 'the letter')
   same(built.fits(built.variantById('scored-intro'), social), false, 'a scored letter fits it')
 })
-
-// ── The stamp a business keeps ──────────────────────────────────────────
 
 check('a business keeps the letter already written on it', () =>
   same(
@@ -82,8 +71,6 @@ check('a business whose whole family is paused is drawn again', () => {
   ])
   same(built.pickVariant({ ...scored, variant_id: 'scored-intro' }, paused), null, 'the letter')
 })
-
-// ── Later steps ─────────────────────────────────────────────────────────
 
 check('a second letter stays in the family the first opened', () => {
   const next = built.pickVariant({ ...scored, variant_id: 'scored-intro' }, built.VARIANTS, 0, 2)
@@ -115,8 +102,6 @@ check('a family is read off the letter a business holds', () => {
   same(built.familyHeld({ variant_id: 'nothing-knows-this' }), null, 'an unknown letter')
 })
 
-// ── What is still ahead ─────────────────────────────────────────────────
-
 check('a chain with a live step ahead says so', () =>
   same(built.liveAhead(built.VARIANTS, 'scored', 2, 'introduction', null), true, 'liveAhead')
 )
@@ -130,8 +115,6 @@ check('a family whose first letters are all off has nothing ahead for a new busi
   same(built.liveAhead(paused, 'scored', 1, 'introduction', null), false, 'liveAhead at step one')
   same(built.liveAhead(paused, 'scored', 2, 'introduction', null), true, 'liveAhead at step two')
 })
-
-// ── The weighted draw ───────────────────────────────────────────────────
 
 check('two letters at one step are drawn in proportion to their weight', () => {
   const tested = createChains({
@@ -155,9 +138,8 @@ check('two letters at one step are drawn in proportion to their weight', () => {
     segments: SEGMENTS,
     segmentOf,
   })
-  // One in four of the range belongs to the first letter and three to the
-  // second, so a roll just under a quarter draws the first and one just over
-  // it draws the second.
+  // The first letter owns a quarter of the range, so a roll just under 0.25 draws it
+  // and one just over draws the second.
   same(tested.pickVariant(scored, tested.VARIANTS, 0).id, 'scored-intro', 'a roll of nought')
   same(
     tested.pickVariant(scored, tested.VARIANTS, 0.24).id,
@@ -185,8 +167,6 @@ check('a roll outside nought-to-one still lands on a letter', () => {
   same(built.pickVariant(scored, built.VARIANTS, -5).id, 'scored-intro', 'a roll below nought')
   same(built.pickVariant(scored, built.VARIANTS, 9).id, 'scored-intro', 'a roll above one')
 })
-
-// ── What the console may set ────────────────────────────────────────────
 
 check('a stored status and weight are laid over the registry', () => {
   const laid = built.withSettings(built.VARIANTS, [

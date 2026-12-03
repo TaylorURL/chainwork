@@ -1,11 +1,4 @@
-/**
- * Where businesses come from, behind one shape, and what a sweep does when one
- * source fails.
- *
- * The behaviour worth pinning is that it carries on. A pipeline that stopped
- * at the first refused source is a pipeline a single outage could empty, and
- * the emptying would read from the run rows as ordinary work.
- */
+// The source shape, and that a sweep carries on past a failed source.
 
 import { createSources, deduped, sweep } from '../SourceService.js'
 import {
@@ -97,8 +90,6 @@ check('a source that answers nothing at all is not a failure', async () => {
   same(found.ran[0].error, null, 'the error')
   same(found.ran[0].found, 0, 'what it found')
 })
-
-// ── The same thing found twice ──────────────────────────────────────────
 
 check('a thing found twice by one source is one row', () =>
   same(deduped([row('places', 'a'), row('places', 'a')]).length, 1, 'rows')

@@ -1,11 +1,4 @@
-/**
- * The channels a step may be handed to, and when the pair is refused.
- *
- * The one that matters is the startup refusal. A chain naming a channel
- * nothing can send is a step that fails on one business at a time, months
- * after the chain was written, at a point where the failure reads as a bad
- * row. It is refused when the host starts instead.
- */
+// Registering channels, and the startup refusal of a chain naming a channel nothing can send.
 
 import { defineChain, fromCode } from '../../chains/ChainManifest.js'
 import {
@@ -72,8 +65,6 @@ check('no channels at all is refused', async () =>
   ok(await refusal(() => createChannels({})), 'an empty set was accepted')
 )
 
-// ── The refusal that matters ────────────────────────────────────────────
-
 check('a chain whose channels are all registered is accepted', () => {
   const channels = createChannels({ email, call: desk })
   assertChannelsFor([withCall], channels)
@@ -102,8 +93,6 @@ check('every unregistered step is named, not just the first', async () => {
   ok(said.includes('three step 2'), 'the call step was not named')
   ok(said.includes('three step 3'), 'the printed step was not named')
 })
-
-// ── A channel that has shut ─────────────────────────────────────────────
 
 check('a refusal about one link does not close the channel', () => {
   same(closesChannel(new Error('that address does not exist')), false, 'closesChannel')
