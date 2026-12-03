@@ -8,7 +8,7 @@ import {
   reactivationOf,
   reactivationSource,
 } from '../../../adapters/reactivation/judge.js'
-import { createSources, sweep } from '../../../engine/sources.js'
+import { createSources, sweep } from '../../sources/SourceService.js'
 import { cases, check, finish, ok, same } from '../../../utils/checks/__tests__/CheckUtility.js'
 
 const NOW = new Date('2026-10-28T12:00:00Z')

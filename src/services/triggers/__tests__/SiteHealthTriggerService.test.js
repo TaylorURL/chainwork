@@ -15,7 +15,7 @@ import {
   urgent,
 } from '../../../adapters/site-health/judge.js'
 import { certificateFor, siteHealthSource, visit } from '../../../adapters/site-health/visit.js'
-import { createSources, sweep } from '../../../engine/sources.js'
+import { createSources, sweep } from '../../sources/SourceService.js'
 import {
   cases,
   check,

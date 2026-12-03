@@ -7,7 +7,7 @@
  * the emptying would read from the run rows as ordinary work.
  */
 
-import { createSources, deduped, sweep } from '../../../engine/sources.js'
+import { createSources, deduped, sweep } from '../SourceService.js'
 import {
   cases,
   check,

@@ -9,4 +9,4 @@
 
 export * from './utils/chains/DueUtility.js'
 export * from './models/channels/ChannelRegistry.js'
-export * from './engine/sources.js'
+export * from './services/sources/SourceService.js'
