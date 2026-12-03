@@ -1,26 +1,5 @@
-/**
- * What an inbound reply asks for, out of the words its sender actually typed.
- *
- * The outbound message tells the recipient to reply and say so, which makes
- * the reply the opt-out channel and its text the only record of the request.
- * CAN-SPAM allows ten business days to honour one and no allowance at all for
- * one that arrived, was filed and was never acted on, so the reading happens
- * here and the suppression that follows it happens without a person in the
- * middle.
- *
- * Only new text is tested. A mail client answers by quoting the message it is
- * answering, and the quoted copy carries the outbound footer offering the
- * opt-out, so a warm reply that quotes the message whole reads as a request to
- * stop unless the quoted part is cut first. Two cuts take it: lines a client
- * marked with '>', and everything from the attribution line a client writes
- * above the copy it quotes.
- *
- * A reply written underneath the quoted copy leaves nothing above that
- * attribution. Cutting there answers with an empty string and therefore no
- * opt-out at all, so the whole body with its marked lines removed is tested
- * instead. Reading one quoted opt-out as a real one costs a single prospect;
- * missing a real one is a violation, and the two are not the same size.
- */
+// Reads opt-outs and auto-replies from the text a sender actually typed. Replies are the opt-out
+// channel, and quoted copies carry the opt-out footer, so quoted text is cut before reading.
 
 /** Characters of a reply read, which is far past where an opt-out is written. */
 const TEXT_LIMIT = 20_000
@@ -40,17 +19,8 @@ const ATTRIBUTION_START = /^\s*on\b/i
 /** The close of that same line, which can sit two lines further down. */
 const ATTRIBUTION_END = /\bwrote:/i
 
-/**
- * The phrases that ask for no further contact.
- *
- * Each is a phrase somebody types on purpose rather than a word that turns up
- * by accident. 'remove' on its own belongs to a question about removing a
- * page as readily as to an opt-out, so the pattern carrying it demands the
- * word after it. The patterns read a lowercased copy with curly punctuation
- * flattened, which makes 'don't', 'dont' and 'do not' one shape, and none of
- * them crosses a line break, which keeps a phrase from being assembled out of
- * two separate sentences.
- */
+// Phrases that ask for no more contact. They run on lowercased text with curly quotes made
+// straight, and none crosses a line break, so two sentences can't form one phrase.
 const OPT_OUT_PATTERNS = [
   /\bun-?subscribe\b/,
   /\bopt[- ]?out\b/,
@@ -67,14 +37,8 @@ const OPT_OUT_PATTERNS = [
   /\bstop\s+it\b/,
 ]
 
-/**
- * Replies that are one word long.
- *
- * A reply carrying nothing but a command is the plainest opt-out there is, and
- * a phrase pattern cannot read it: 'stop' on its own has nothing after it to
- * anchor against, and reading 'stop' anywhere in a sentence would take 'stop
- * by the shop next week' with it.
- */
+// Replies that are a single command, like 'stop'. A phrase pattern can't match these
+// without also matching 'stop by the shop next week'.
 const BARE_OPT_OUTS = new Set(['stop', 'unsubscribe', 'remove', 'delete', 'opt out'])
 
 /** Text with its case, curly punctuation and invisible characters flattened. */
@@ -104,13 +68,8 @@ const unquoted = lines =>
     .join('\n')
     .trim()
 
-/**
- * The part of a reply its sender typed.
- *
- * The text above the attribution is the answer wherever there is any. Where
- * there is none the sender wrote underneath the quoted copy, and the body
- * minus its marked lines is all there is to read.
- */
+// The part of a reply its sender typed: the text above the quote, or, if the sender wrote
+// below the quote, the whole body minus lines marked with '>'.
 export function newText(body) {
   const lines = String(body ?? '')
     .slice(0, TEXT_LIMIT)
@@ -120,12 +79,8 @@ export function newText(body) {
   return above || unquoted(lines)
 }
 
-/**
- * What an auto-responder says on its own way out, in the body, where the
- * headers said nothing. A mailbox that answers "Thank you for choosing us"
- * the moment anything arrives is a machine, and counting it as a reply is
- * counting a letter as answered that nobody has read.
- */
+// What an auto-responder writes in the body when its headers don't say so.
+// Counting one as a reply would mark a letter as answered when no one read it.
 const AUTO_REPLY_PATTERNS = [
   /\bthank(?:s| you) for (?:choosing|contacting|reaching out|getting in touch|your (?:e-?mail|message|inquiry|enquiry|interest))\b/,
   /\b(?:we|i)(?:'ve| have)? received your (?:e-?mail|message|inquiry|enquiry|request)\b/,
@@ -137,14 +92,8 @@ const AUTO_REPLY_PATTERNS = [
   /\bdo not reply to this (?:e-?mail|message)\b/,
 ]
 
-/**
- * The furniture a ticket desk stamps on everything that leaves it.
- *
- * A desk answers under the subject it was written to with "Re:" in front of
- * it, exactly the way a person's mail client does, so the subject line stops
- * telling the two apart the moment one of these turns up. None of them is a
- * sentence anybody types.
- */
+// Marks ticket desks stamp on everything they send. Desks reply under "Re:" like a person
+// does, so these tell them apart.
 const TICKET_DESK_MARKS = [
   /-*#{2,}-*\s*please type your reply above this line/,
   /\bplease (?:type|write|enter) your reply above this line\b/,
@@ -154,16 +103,8 @@ const TICKET_DESK_MARKS = [
   /\bpowered by (?:zendesk|freshdesk|help ?scout|zoho desk|os ?ticket)\b/,
 ]
 
-/**
- * What a desk says when it is only acknowledging that something arrived.
- *
- * The furniture rides on an agent's own answer too, so it cannot be the whole
- * test. What separates the automatic receipt from a person writing through the
- * same desk is that the receipt has nothing in it but its own arrival: a
- * ticket number, a promise that somebody will read it, and the summary of what
- * was just sent in. These are read beside the auto-responder phrases, and only
- * once a desk mark has already said the subject line means nothing.
- */
+// What a ticket desk's automatic receipt says. Only read once a desk mark is found,
+// because desk marks also appear on a real agent's answer.
 const TICKET_ACKNOWLEDGEMENTS = [
   /\bhere'?s a summary of your (?:request|ticket|case)\b/,
   /\byour (?:request|ticket|case) (?:number |id |no\.? )?#?\d{3,}\b/,
@@ -179,29 +120,8 @@ const ANSWERED = /^\s*(?:re|aw|sv|antw)\s*:/i
 const AUTOMATIC_SUBJECT =
   /^\s*(?:automatic reply|auto(?:matic)?[- ]?(?:reply|response)|out of (?:the )?office|autoreply)\b/i
 
-/**
- * Whether a message reads as sent by a machine on arrival rather than by a
- * person after reading.
- *
- * A person's answer arrives under "Re:", so a message that arrives under the
- * outbound subject unchanged and opens the way an auto-responder does is one.
- * A subject that names itself an automatic reply is one whatever the body
- * says. An opt-out is read before this, so a person who typed "stop" under
- * a machine's subject line is still heard.
- *
- * "Re:" holds the body reading off because a person's own answer opens with
- * the same courtesy an auto-responder does, and "thanks for reaching out, send
- * the list over" is somebody agreeing. A ticket desk breaks that: it puts
- * "Re:" on its receipt like anything else, so a letter written to a listing or
- * a franchise support address comes back reading as the answer it is not, ends
- * the chain and takes the business off the list. Where a desk has stamped
- * itself on the message the subject is worth nothing, so the body is read
- * through it.
- *
- * @param {string|null|undefined} subject
- * @param {string|null|undefined} body
- * @returns {{auto: boolean, phrase: string|null}}
- */
+// Whether a message was sent by a machine on arrival, not by a person. A "Re:" subject means
+// a person, unless a ticket desk mark shows up in the body; an opt-out is read before this.
 export function readAutoReply(subject, body) {
   const line = String(subject ?? '')
   if (AUTOMATIC_SUBJECT.test(line)) {
@@ -218,13 +138,8 @@ export function readAutoReply(subject, body) {
   return { auto: false, phrase: null }
 }
 
-/**
- * Whether a reply asks for no further contact, and the phrase that says so.
- *
- * The phrase travels with the answer because it is the whole record of why an
- * address was suppressed, and a suppression nothing accounts for is one
- * nothing can undo.
- */
+// Whether a reply asks for no more contact, and the phrase that said so. The phrase is
+// the only record of why an address was suppressed.
 export function readOptOut(body) {
   const text = normalise(newText(body))
   if (!text) return { optOut: false, phrase: null }
