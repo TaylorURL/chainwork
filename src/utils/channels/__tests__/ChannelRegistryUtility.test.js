@@ -7,14 +7,7 @@ import {
   closesChannel,
   createChannels,
 } from '../ChannelRegistryUtility.js'
-import {
-  cases,
-  check,
-  finish,
-  ok,
-  refusal,
-  same,
-} from '../../checks/__tests__/CheckUtility.js'
+import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const sent = []

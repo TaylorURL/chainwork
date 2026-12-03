@@ -12,14 +12,7 @@ import {
   SEGMENTS,
   segmentOf,
 } from '../../../constants/chains/__tests__/ChainFixtureConstants.js'
-import {
-  cases,
-  check,
-  finish,
-  ok,
-  refusal,
-  same,
-} from '../../checks/__tests__/CheckUtility.js'
+import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
@@ -253,6 +246,8 @@ check("a chain's own exit is carried onto the chain", () =>
   ok(BROKEN_SITE.exits.includes('cert_fixed'), 'the exit was dropped')
 )
 
-await finish({ hint: 'src/utils/chains/ChainRegistryUtility.js derives all of this from the manifests.' })
+await finish({
+  hint: 'src/utils/chains/ChainRegistryUtility.js derives all of this from the manifests.',
+})
 
 console.log(`chain registry: ${cases.length} checks passed`)

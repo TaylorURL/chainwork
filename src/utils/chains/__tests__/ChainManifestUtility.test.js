@@ -1,14 +1,7 @@
 // Each refusal is a mistake made while writing a chain file, caught when the file loads.
 
 import { CHANNELS, defineChain, fromCode, fromRow, letterIdFor } from '../ChainManifestUtility.js'
-import {
-  cases,
-  check,
-  finish,
-  ok,
-  refusal,
-  same,
-} from '../../checks/__tests__/CheckUtility.js'
+import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const good = {
