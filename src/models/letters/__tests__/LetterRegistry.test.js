@@ -10,7 +10,7 @@
 
 import { defineChain, fromCode } from '../../chains/ChainManifest.js'
 import { createChains } from '../../chains/ChainRegistry.js'
-import { stepOf } from '../../../core/letters/registry.js'
+import { stepOf } from '../LetterRegistry.js'
 import {
   FOUR,
   SEGMENTS,

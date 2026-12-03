@@ -34,6 +34,6 @@ export * from './core/sending/ramp.js'
 export * from './core/sending/rank.js'
 export * from './core/sending/replies.js'
 
-export * from './core/letters/registry.js'
+export * from './models/letters/LetterRegistry.js'
 export * from './models/chains/ChainManifest.js'
 export * from './models/chains/ChainRegistry.js'

@@ -39,7 +39,7 @@
  * Strings and pure functions only.
  */
 
-import { createLetters, variant } from '../../core/letters/registry.js'
+import { createLetters, variant } from '../letters/LetterRegistry.js'
 import { letterIdFor } from './ChainManifest.js'
 
 /**
