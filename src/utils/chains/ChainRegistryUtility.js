@@ -1,8 +1,8 @@
 // Every chain the host has, and the letter registry built from them. `chainOf` looks a letter's
 // chain up in a map. Only one chain may have no source (the default); a second is refused at load.
 
-import { createLetters, variant } from '../letters/LetterRegistry.js'
-import { letterIdFor } from './ChainManifest.js'
+import { createLetters, variant } from '../letters/LetterRegistryUtility.js'
+import { letterIdFor } from './ChainManifestUtility.js'
 
 /** The letters one chain registers: one per step per segment it is written for. */
 function lettersOf(chain, segments) {

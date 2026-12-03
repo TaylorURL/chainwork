@@ -1,7 +1,7 @@
 // Four chains with the real ids, families, sources and day offsets, since stored ids must match.
 // The words are placeholders: nothing here depends on what a letter says.
 
-import { defineChain, fromCode, fromRow } from '../../../models/chains/ChainManifest.js'
+import { defineChain, fromCode, fromRow } from '../../../utils/chains/ChainManifestUtility.js'
 
 const words = name =>
   fromCode(prospect => ({

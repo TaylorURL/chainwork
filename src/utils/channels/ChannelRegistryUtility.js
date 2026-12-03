@@ -1,7 +1,7 @@
 // A channel is an object with a `send(link)` that the host registers under a step's channel name.
 // It is the only part of a run that reaches outside the process. Throwing with `stop: true` ends the run.
 
-import { CHANNELS } from '../chains/ChainManifest.js'
+import { CHANNELS } from '../chains/ChainManifestUtility.js'
 
 /** What a channel has to be before it is registered. */
 function checkChannel(id, channel, faults) {

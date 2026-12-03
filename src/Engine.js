@@ -2,5 +2,5 @@
 // Nothing here reaches outside the process; only the host's channels and sources do.
 
 export * from './utils/chains/DueUtility.js'
-export * from './models/channels/ChannelRegistry.js'
+export * from './utils/channels/ChannelRegistryUtility.js'
 export * from './services/sources/SourceService.js'

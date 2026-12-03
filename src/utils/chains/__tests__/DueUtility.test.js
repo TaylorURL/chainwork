@@ -1,6 +1,6 @@
 // What a business is owed next, and when. Each chain states its own days.
 
-import { createChains } from '../../../models/chains/ChainRegistry.js'
+import { createChains } from '../ChainRegistryUtility.js'
 import { ENDINGS, dueOn, readyNow } from '../DueUtility.js'
 import {
   FIVE,

@@ -1,9 +1,9 @@
 // Which letter a business gets: the weighted draw, the letter it keeps, the family it stays in,
 // and the guard against leaving a segment with nothing live.
 
-import { defineChain, fromCode } from '../../chains/ChainManifest.js'
-import { createChains } from '../../chains/ChainRegistry.js'
-import { stepOf } from '../LetterRegistry.js'
+import { defineChain, fromCode } from '../../chains/ChainManifestUtility.js'
+import { createChains } from '../../chains/ChainRegistryUtility.js'
+import { stepOf } from '../LetterRegistryUtility.js'
 import {
   FOUR,
   SEGMENTS,
@@ -14,7 +14,7 @@ const words = fromCode(prospect => ({
   subject: `a letter for ${prospect?.name ?? 'a business'}`,
   paragraphs: ['a paragraph'],
 }))
-import { cases, check, finish, ok, same } from '../../../utils/checks/__tests__/CheckUtility.js'
+import { cases, check, finish, ok, same } from '../../checks/__tests__/CheckUtility.js'
 
 const built = createChains({ chains: FOUR, segments: SEGMENTS, segmentOf })
 
@@ -217,7 +217,7 @@ check('a segment already empty may be changed freely', () => {
 })
 
 await finish({
-  hint: 'src/models/letters/LetterRegistry.js holds the draw; the manifests hold the letters.',
+  hint: 'src/utils/letters/LetterRegistryUtility.js holds the draw; the manifests hold the letters.',
 })
 
 console.log(`letters: ${cases.length} checks passed`)

@@ -1,20 +1,13 @@
 // Registering channels, and the startup refusal of a chain naming a channel nothing can send.
 
-import { defineChain, fromCode } from '../../chains/ChainManifest.js'
+import { defineChain, fromCode } from '../../chains/ChainManifestUtility.js'
 import {
   ChannelClosed,
   assertChannelsFor,
   closesChannel,
   createChannels,
-} from '../ChannelRegistry.js'
-import {
-  cases,
-  check,
-  finish,
-  ok,
-  refusal,
-  same,
-} from '../../../utils/checks/__tests__/CheckUtility.js'
+} from '../ChannelRegistryUtility.js'
+import { cases, check, finish, ok, refusal, same } from '../../checks/__tests__/CheckUtility.js'
 
 const words = fromCode(() => ({ subject: 's', paragraphs: ['p'] }))
 const sent = []
@@ -106,7 +99,7 @@ check('a refusal that closes the channel says so', () => {
 })
 
 await finish({
-  hint: 'src/models/channels/ChannelRegistry.js holds the contract; the host writes the channels.',
+  hint: 'src/utils/channels/ChannelRegistryUtility.js holds the contract; the host writes the channels.',
 })
 
 console.log(`channels: ${cases.length} checks passed`)
