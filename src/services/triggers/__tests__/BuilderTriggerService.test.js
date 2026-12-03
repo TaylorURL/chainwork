@@ -6,7 +6,7 @@ import {
   builderSource,
   creditIn,
   generatorIn,
-} from '../../../adapters/builder/judge.js'
+} from '../BuilderTriggerService.js'
 import {
   cases,
   check,
