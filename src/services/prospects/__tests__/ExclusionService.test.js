@@ -23,8 +23,8 @@ import {
   installHeldDomains,
   installOwnDomains,
   ownDomainsHeld,
-} from '../../src/core/prospects/exclusions.js'
-import { cases, check, finish, ok, refusal, same } from '../harness/checks.js'
+} from '../../../core/prospects/exclusions.js'
+import { cases, check, finish, ok, refusal, same } from '../../../../test/harness/checks.js'
 
 // Asked before anything is installed, and asked now rather than deferred to
 // the run: the installs below happen when this file loads, so a deferred case
