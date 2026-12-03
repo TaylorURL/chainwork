@@ -1,65 +1,19 @@
-/**
- * The businesses cold outreach does not write to.
- *
- * Five rules live in one file because all five answer the same question at
- * the same moment: whether a row off a map search is a business that can hire
- * a studio this size. A brand list and a domain count between them catch
- * national franchises; a category list catches the organisations that cannot
- * buy from one at all; a size list catches the companies with a department
- * between the website and anybody who could say yes; and a held list carries
- * the domains a person has decided are not to be written to, whatever the
- * listing says. A host list in lib/outreach/prospects/platforms.js catches a listing
- * whose website belongs to a platform rather than to the business, and is
- * re-exported here so the rules read as one set.
- *
- * Every rule marks a row and none removes one. A prospect skipped this week is
- * found again next week under the same place id, and the sourcing job rewrites
- * a row's details without touching its stage, so a skipped row stays skipped
- * rather than being weighed again from nothing.
- */
+// The rules for which businesses cold outreach skips. Every rule marks a row and none removes one,
+// so a skipped row stays skipped instead of being weighed again from nothing.
 
 import { bareHost, hostOf, platformOf, under } from '../../utils/prospects/PlatformUtility.js'
 
 export { bareHost, hostOf, platformOf } from '../../utils/prospects/PlatformUtility.js'
 
-/**
- * Separate towns one host appears in before that host reads as a chain.
- *
- * Two towns is a shop and a second shop. A business trading in Baytown and
- * again in Mont Belvieu is a successful independent, which is the best
- * customer on the list: there is revenue behind it and the person who decides
- * is still in the building. A national franchise occupies far more than two of
- * sixteen towns, so three costs the count nothing real and keeps the strongest
- * leads on the list.
- */
+// Distinct towns one host appears in before it counts as a chain. Two is often a successful
+// local business with a second shop, which is the best kind of lead.
 const CHAIN_TOWN_MIN = 3
 
-// Characters a brand carries before it is looked for in a host at all. Below
-// this a brand is short enough to be an ordinary syllable, and a franchise
-// whose brand is shorter is still caught by its name.
+// A brand shorter than this isn't searched for in hosts, since it could be an ordinary syllable.
 const BRAND_HOST_MIN = 5
 
-/**
- * National franchises, grouped by the trade each brand operates in.
- *
- * A franchise location has its website, its brand and its marketing settled at
- * a head office in another state. Nobody at the local number can commission a
- * site, so a message to one is spend against an answer that cannot arrive.
- *
- * A name counts as a franchise only where the prospect's trade agrees with the
- * group the brand sits in. 'Midas' filed under auto repair is a franchise and
- * 'Midas Touch Cleaning' is a cleaning company, and the two are the same
- * string; a haircut brand inside a plumber's name is a coincidence at the
- * level of the words. The trade is what separates them, and a brand ambiguous
- * enough that no group holds it falls to the domain count, which needs no list
- * and cares nothing for what a business calls itself.
- *
- * The host is read without the trade. A franchise domain belongs to the
- * franchise whatever a listing filed the location under.
- *
- * A group grows by one more name in its brands, or one more term in the trades
- * that reach it.
- */
+// National franchises, grouped by trade. A name counts only when the row's trade is in the
+// brand's group ('Midas' in auto repair, not 'Midas Touch Cleaning'); the host ignores trade.
 const CHAIN_BRANDS = [
   {
     trades: [
@@ -435,22 +389,8 @@ const CHAIN_BRANDS = [
   },
 ]
 
-/**
- * The organisations that cannot buy a website from a studio this size at all,
- * matched against the business name, the trade a search filed the row under,
- * and the top-level domain of the website.
- *
- * A hospital or a medical group buys through procurement against a vendor list
- * and a compliance review. A school district or a university buys through a
- * public bid, and a government office buys through the same process with a
- * budget cycle in front of it, which is a sale measured in months and won by
- * whoever employs somebody to answer bids. A web or marketing agency already
- * sells what the message offers, so the message reaches a competitor.
- *
- * Each rule carries its own reason so a skipped row says which one stopped it.
- * The suffixes are the strongest single signal on a listing, since .gov and
- * .edu are issued against exactly the two classes they name.
- */
+// Organisations that can't buy a website from a small studio (procurement, public bids, or
+// competitors), matched on name, trade and domain suffix. Each rule carries its own reason.
 export const UNSELLABLE = [
   {
     reason: 'cannot buy: hospital or medical group',
@@ -484,9 +424,7 @@ export const UNSELLABLE = [
     suffixes: [],
   },
   {
-    // 'college' on its own is left out and the .edu suffix does its work
-    // instead. It reads a street address as a campus, and College Street runs
-    // through half the towns on the list.
+    // 'college' alone is left out (College Street runs through many towns); .edu covers colleges.
     reason: 'cannot buy: school or university',
     terms: [
       'school district',
@@ -577,32 +515,15 @@ function words(value) {
     .trim()} `
 }
 
-/**
- * A value with every separator taken out: the shape a host writes a brand in,
- * and what two spellings of one name or one town have in common.
- */
+/** A value lowercased with every separator removed, the way a host writes a name. */
 export function squash(value) {
   return String(value ?? '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '')
 }
 
-/**
- * The national brand a business belongs to, out of its name, its trade and its
- * host.
- *
- * A name is read as whole words against the brands of the groups its trade
- * reaches, so a brand cannot match inside a longer word and cannot match
- * across a trade it does not operate in. A row filed under no trade reaches no
- * group, which leaves the host and the domain count to answer for it.
- *
- * A host carries no separators to read, and a brand looked for anywhere inside
- * one lands in the middle of ordinary words: 'orkin' sits inside
- * workingmanplumbing.com and 'wingstop' inside sewingstopbaytown.com. A
- * franchise puts its brand at the front of a label instead, as rotorooter.com
- * and greatclipsofbaytown.com both do, so a host matches on a label opening
- * with the brand.
- */
+// The national brand a business belongs to, or null. The name is matched only against brands
+// in groups its trade reaches; the host matches a label that starts with a brand.
 function chainBrandOf(name, trade, host) {
   const text = words(name)
   const filed = words(trade)
@@ -630,23 +551,8 @@ function unsellableReason(name, trade, host) {
   return null
 }
 
-/**
- * The hosts that carry a chain, counted across a set of prospect rows.
- *
- * A franchise runs every location off one corporate site, so a host attached
- * to businesses in three or more separate towns is a chain whatever it calls
- * itself. The signal needs no list to maintain and keeps working on the
- * regional operators no list holds, and it only becomes visible once enough
- * towns have been searched, which is why it is counted over stored rows rather
- * than over one batch.
- *
- * Towns are counted distinct rather than by listing. One shop turns up once
- * per trade it was searched under, and a shop counted twice for its own town
- * would read as a second location it does not have.
- *
- * The answer maps each such host to the number of towns it was found in, which
- * is what a skipped row records as its reason.
- */
+// Hosts that appear in CHAIN_TOWN_MIN or more distinct towns across the rows, mapped to the town
+// count. Counted over stored rows, since one batch rarely covers enough towns.
 export function chainDomainsIn(rows) {
   const towns = new Map()
   for (const row of rows) {
@@ -673,46 +579,17 @@ export const brandReason = brand => `national chain: ${brand}`
 /** What a row skipped by the domain count records. */
 export const chainDomainReason = (host, towns) => `chain domain: ${host} across ${towns} towns`
 
-/**
- * Domains outreach never writes to, whatever the listing says.
- *
- * A business that has asked not to hear from the studio, or that a person has
- * decided is not to be written to, is held by domain rather than by address.
- * The suppression table holds one address, and a company with more than one
- * mailbox is back in the queue the moment the enricher reads a second one off
- * its site. A domain covers every mailbox at it and everything underneath it,
- * so 'example.com' holds mail.example.com too.
- *
- * That gap is the whole reason a domain list exists beside the address list.
- * Somebody who answers a cold letter with 'stop contacting' has said it about
- * the company and not about the mailbox they happened to be reading, and
- * holding the one address leaves the enricher free to lift a second off the
- * same site next week and start again. The address goes on the suppression
- * list, which every system reads, and the domain goes in
- * `outreach_held_domains`.
- *
- * The list is not in this file. Who asked the studio to stop writing to them is
- * a fact about those businesses, this repository is public, and a list of
- * companies that objected to being contacted is the last thing that belongs in
- * one. It is read from the database at the start of a run and installed here.
- */
+// Domains held off outreach at a business's request, so every mailbox at the domain is covered.
+// Read from the database and installed at run start, never written here: this repo is public.
 let byRequest = null
 
-/**
- * Install the held domains a run has read.
- *
- * @param {string[]} domains Domains held at somebody's request.
- */
+/** Installs the domains held at somebody's request. */
 export function installHeldDomains(domains) {
   byRequest = Object.freeze([...new Set((domains || []).map(bareHost).filter(Boolean))])
 }
 
-/**
- * Read the held domains from the database and install them.
- *
- * @param {object} db A service-role Supabase client.
- * @returns {Promise<boolean>} Whether the list was installed.
- */
+// Reads `outreach_held_domains` with a service-role Supabase client and installs it.
+// Resolves to whether the list was installed.
 export async function loadHeldDomains(db) {
   const { data, error } = await db.from('outreach_held_domains').select('domain')
   if (error) {
@@ -723,41 +600,16 @@ export async function loadHeldDomains(db) {
   return true
 }
 
-/**
- * Whether a run has installed the held list yet.
- *
- * @returns {boolean}
- */
+/** Whether the held list has been installed. */
 export function heldDomainsLoaded() {
   return byRequest !== null
 }
 
-/**
- * The studio's own addresses, and every site it has built.
- *
- * A client trades in the towns the sourcing job searches, under a trade it
- * searches for, with a site worth measuring, so it turns up in the queue like
- * any other business. A cold letter offering to build the site the studio
- * already built is the one message here that costs a relationship rather than
- * a stranger's attention, and it arrives signed by the person they pay.
- *
- * Which domains those are is the host's to say, not this module's: a second
- * studio holds a different list and builds for different clients. So the list
- * is installed rather than written here, the way the held list already is, and
- * the host installs it where it can read its own portfolio. It defaults to
- * empty rather than to unset, because a host that holds no sites of its own is
- * an ordinary state while a host that forgot to say is not something this
- * module can tell apart.
- */
+// The host's own domains and the sites it built: no cold letter goes to a client.
+// Installed by the host; empty is a valid state.
 let ownDomains = []
 
-/**
- * Says which domains the host owns or has built, as bare hosts or as full
- * addresses; anything that does not read as a host is left out rather than
- * guessed at.
- *
- * @param {Iterable<string>} domains
- */
+/** Sets the domains the host owns or built (bare hosts or full URLs); non-hosts are dropped. */
 export function installOwnDomains(domains) {
   ownDomains = [...(domains ?? [])]
     .map(one => String(one ?? '').trim())
@@ -772,16 +624,8 @@ export function ownDomainsHeld() {
 
 const studioDomains = () => ownDomains
 
-/**
- * Every domain outreach is held off, the studio's own and the ones asked for.
- *
- * Reading this before a run has installed the held list is a bug that would
- * write to somebody who asked the studio to stop, so it throws rather than
- * answering from the studio's half alone. An empty list is a different thing
- * from a list that was never read, and only one of them is safe.
- *
- * @returns {string[]}
- */
+// Every held domain, own and requested. Throws if the held list was never installed, because
+// an empty list and an unread one are different, and only one is safe.
 function heldDomains() {
   if (byRequest === null) {
     throw new Error(
@@ -804,46 +648,16 @@ export function heldDomainOf(host) {
   return heldDomains().find(root => under(value, root)) ?? null
 }
 
-/**
- * Why a host or a mail domain is held, or null where it is free to write to.
- *
- * The two lists record different facts, and a client row saying it was held
- * 'by request' would have somebody reading the console looking for a request
- * nobody made.
- */
+// Why a host or mail domain is held (HELD_REASON or STUDIO_REASON), or null if it is free.
+// The two reasons stay apart so the console doesn't show a request no one made.
 export function heldReasonOf(host) {
   const root = heldDomainOf(host)
   if (!root) return null
   return studioDomains().includes(root) ? STUDIO_REASON : HELD_REASON
 }
 
-/**
- * The words a business too large to buy from a studio this size puts in its
- * own name.
- *
- * A ready-mix supplier, a refinery contractor or a logistics firm has a
- * marketing department and an IT department between its website and anybody
- * who could say yes, and a message offering to build the site reaches a
- * person whose job is to route it to one of them. The name is the cheapest
- * signal there is, since it is the business's own claim about itself.
- *
- * The trade a search filed the row under is deliberately not read. 'industrial
- * contractor' is a search term, and a two-person welding shop turns up under
- * it as readily as a refinery contractor does.
- *
- * A term is read as whole words. 'Enterprises' and 'energy' are left off
- * because a one-truck operation calls itself the first and an electrician the
- * second. The same test takes out the words a shop on the ship channel writes
- * about its own work: a twenty-person fabricator manufactures things, puts
- * Industries on the sign because its grandfather did, and carries Corporation
- * after its name because that is what it filed as with the state. None of the
- * three counts anybody in the building. What is left is the words that put
- * departments between the website and the person who could say yes: a quarry
- * or a refinery because nobody runs one out of a truck, a staffing firm or a
- * distributor because the work is done by a payroll rather than by a crew, and
- * Worldwide on a sign because a business trading under it has an office that
- * is not this one.
- */
+// Words in a business's own name that mean it is too large to sell to (it has departments
+// between the website and a decision). Read as whole words; the trade is not read.
 export const OVERSIZED_TERMS = [
   'ready mix',
   'ready-mix',
@@ -881,14 +695,8 @@ export const OVERSIZED_TERMS = [
   'credit union',
 ]
 
-/**
- * The same words as a host writes them, with the spaces taken out.
- *
- * A host carries no word boundaries, so only the terms long and specific
- * enough not to sit inside an ordinary word are read there: 'energy' inside
- * synergyplumbing.com and 'pipeline' inside pipelineplumbing.com are why
- * neither is on this list.
- */
+// The size words as a host writes them. Only words long enough not to hide inside other words:
+// 'energy' fits in synergyplumbing.com, so it isn't here.
 export const OVERSIZED_HOST_TERMS = [
   'readymix',
   'aggregates',
@@ -907,25 +715,8 @@ export const OVERSIZED_HOST_TERMS = [
   'utilities',
 ]
 
-/**
- * Size words that were read off a name or a host and are not any more.
- *
- * The two lists above are what the rules read, and they are also what the
- * sweep reads on the way back, since a stored reason is recognised by being
- * spelled the way a rule spells one. So a word taken out of them takes its own
- * reason with it on the same commit, and every row already sitting at 'skipped'
- * under that reason loses the only path it had back to the queue - which is the
- * exact opposite of what taking the word out was for. This holds those
- * spellings open long enough for one sweep to use them.
- *
- * ROW_RULE_REASONS reads both spellings of every word here, the plain one and
- * the one the host rule writes, because which of the two stopped a row is not
- * worth working out from this end and neither costs anything: a word in
- * neither live list stops nobody either way.
- *
- * It shrinks, the way RETIRED_SIGNS below does. A word is here so the rows it
- * stopped can come back once, and it comes out on any commit after that.
- */
+// Size words removed from the lists above, kept so rows they stopped can be revived once.
+// Remove a word after one sweep has run with it here.
 const RETIRED_TERMS = [
   'manufacturing',
   'manufacturer',
@@ -934,16 +725,8 @@ const RETIRED_TERMS = [
   'corporation',
 ]
 
-/**
- * How a business writes down that it belongs to somebody else.
- *
- * A listing named "Texas Materials (a CRH Company)" is a subsidiary saying so
- * in its own name, and the site it runs on is the parent's. The marketing
- * decision was made somewhere else and nobody at this address can buy a
- * website. The wording is a convention rather than an accident, which is what
- * makes it worth reading: a business that owns itself has no reason to put
- * another company's name in brackets after its own.
- */
+// Wording that says a business belongs to a parent, like "Texas Materials (a CRH Company)".
+// Its site and its marketing decisions belong to the parent.
 const OWNED_BY = [
   /\((?:an?|the)\s+[\w&.,' -]{2,40}\s+(?:company|group|brand|companies)\)/i,
   /\ba\s+(?:division|subsidiary|brand|company)\s+of\b/i,
@@ -972,11 +755,7 @@ export function oversizedReason(name, host) {
   return null
 }
 
-/**
- * Hosts that run a large employer's hiring. A site whose careers link hands
- * off to one of these has a human resources system, and a company with a
- * human resources system has an IT department that chose it.
- */
+/** Hosts that run a large employer's hiring. A careers link to one means an HR system. */
 const HIRING_HOSTS = [
   'myworkdayjobs.com',
   'workday.com',
@@ -996,11 +775,7 @@ const HIRING_HOSTS = [
   'eightfold.ai',
 ]
 
-/**
- * Text a site of that size carries and a shop's site never does. One is
- * enough on its own. The last five are content systems sold to enterprises,
- * read off the markup they leave behind.
- */
+/** Text a large business's site carries and a shop's never does; one is enough. */
 const CORPORATE_MARKS = [
   'investor relations',
   'board of directors',
@@ -1024,28 +799,8 @@ const CORPORATE_MARKS = [
   'episerver',
 ]
 
-/**
- * Text that leans the same way without settling it. A shop with an employee
- * login is a shop that bought a timeclock; a shop with an employee login, a
- * leadership team and a list of locations is not a shop.
- *
- * A careers page and a headquarters were read here and are not any more,
- * because neither says anything about size. A fabricator is hiring welders
- * every month of the year, and the one building it works out of is the one it
- * calls its headquarters. The version of each that does mean a large employer
- * is already read somewhere better: 'corporate headquarters' is a mark of its
- * own, and a careers page at that size hands off to a hiring system, which the
- * link hosts catch whatever the link says.
- *
- * The last three are what this had to find when 'manufacturing', 'industries'
- * and 'corporation' came out of the name list. A plant with three hundred
- * people on the payroll writes an equal opportunity line because somebody in
- * legal told it to, says what the benefits come to because that is how it
- * competes for welders, and lists its facilities because it has more than one.
- * A twenty-person shop does none of the three. None of them settles anything
- * alone either, which is the point: the read has to reach the band the name no
- * longer covers without stopping a fabricator for buying a timeclock.
- */
+// Hints that lean toward a large business but only count when HINTS_TOGETHER of them appear.
+// One alone (a shop's timeclock login, say) proves nothing.
 const CORPORATE_HINTS = [
   'leadership team',
   'our locations',
@@ -1057,52 +812,21 @@ const CORPORATE_HINTS = [
   'our facilities',
 ]
 
-/**
- * The other spellings of a sign, where two wordings on a page are one thing
- * bought once rather than two pieces of evidence.
- *
- * A timeclock labels its own button Employee Login and the heading above it
- * Employee Portal, so reading each as its own hint counts one purchase twice
- * and reaches the number it takes without anything else on the page. Whatever
- * the page calls it, it is named here under the one spelling the reason will
- * carry, so a row skipped for it can still be read back.
- */
+// Wordings that are one sign, not two: a timeclock shows both "Employee Login" and
+// "Employee Portal". The key is the spelling a reason stores.
 const HINT_SPELLINGS = { 'employee portal': ['employee portal', 'employee login'] }
 
 /** Hints found together before they count. */
 const HINTS_TOGETHER = 2
 
-/**
- * Words that were signs and are not any more.
- *
- * A row skipped for what its site carried keeps its evidence on the page
- * rather than on the row, so the sweep cannot put that question again the way
- * it puts the size list again. What it can do is read the sentence back, and a
- * reason naming only words the lists have stopped acting on is a reason no
- * page would be stopped for today.
- *
- * This list shrinks. A word is here so the rows it stopped can come back once,
- * and it comes out on any commit after that. Leaving one in longer costs a
- * string comparison and lets nothing through, since a word in neither list
- * stops nobody either way.
- */
+// Signs that no longer count, kept so rows skipped for them can be revived once.
+// Remove a word after one sweep has run with it here.
 const RETIRED_SIGNS = ['careers', 'headquarters']
 
 const HREF = /href\s*=\s*["']([^"']+)["']/gi
 
-/**
- * Every sign on a page that the business behind it is too large to buy, read
- * off its HTML.
- *
- * Links are read by host, so a careers page that hands off to a hiring system
- * is caught whatever the link says. Everything else is read as text, in the
- * markup as served, since a mark that only appears inside a script's payload
- * still says what the site was built with. A page that carries none of it
- * answers with an empty list.
- *
- * @param {string} html
- * @returns {string[]}
- */
+// Every sign in a page's HTML that the business is too large to sell to, or an empty list.
+// Links are read by host, so a careers link to a hiring system counts whatever its text says.
 export function corporateSignsIn(html) {
   const text = String(html ?? '').toLowerCase()
   const signs = []
@@ -1131,47 +855,22 @@ export function corporateSignsIn(html) {
 /** The words a reason built from the signs on a site opens with. */
 const CORPORATE_REASON_OPENS = 'too large: site carries '
 
-/**
- * Signs a reason names before it stops naming them.
- *
- * A page can carry more than this and the enricher reads several pages, so a
- * reason that runs to this many may have left one unsaid. Lowering it hides
- * evidence from the person deciding whether the skip was right; raising it
- * puts a paragraph in a column read a screenful at a time.
- */
+// The most signs a reason names. Lower hides evidence from the person reviewing the skip;
+// higher fills the column with a paragraph.
 const REASON_SIGNS_SHOWN = 3
 
 /** What a row skipped for the signs on its site records. */
 export const corporateReason = signs =>
   `${CORPORATE_REASON_OPENS}${signs.slice(0, REASON_SIGNS_SHOWN).join(', ')}`
 
-/**
- * The trading status that ends a business, as the map reports one.
- *
- * Only the permanent one is read. A business Google has closed for good is not
- * going to buy a website, and it is the single cheapest rule in this file: the
- * status arrives on the search that found the row, so it is known before the
- * site has been fetched, an address looked for, or a score taken. A temporary
- * closure is a shop between premises or a kitchen being refitted, which is a
- * business that reopens, so it is left in.
- */
+// Only a permanent closure is read: a temporary one (a move, a refit) reopens.
 const CLOSED_FOR_GOOD = 'CLOSED_PERMANENTLY'
 
 /** What a row skipped for having shut records. */
 export const closedReason = () => 'closed: the listing says permanently closed'
 
-/**
- * The first rule that stops a row, read off the row alone, or null when none
- * does.
- *
- * The enricher asks this of every row it takes and the sweep asks it of every
- * row already on file, so a rule added here reaches a business the pipeline
- * met last month as readily as one it meets tomorrow. The held list is read
- * first because it is the one a person wrote by hand, and it is read against
- * both the site and the address, since a listing can name one and a page the
- * other. The closure is read next, ahead of every rule that has to reason about
- * a name or a host, because a shut business is shut whatever it was called.
- */
+// The first rule that stops a row, read off the row alone, or null. The held list is checked
+// first, against both the site and the email; closure comes next.
 export function rowRuleOf({ name, trade, website, email, business_status: status }) {
   const host = hostOf(website)
   const address = String(email ?? '')
@@ -1190,40 +889,8 @@ export function rowRuleOf({ name, trade, website, email, business_status: status
   return oversizedReason(name, host)
 }
 
-/**
- * Every reason a row rule writes, spelled exactly as it lands in the column.
- *
- * The rules above answer whether a business is one to write to. This answers
- * the question the sweep asks on the way back: was this row put here by a rule
- * that can be asked again. Only the reasons a rule composes belong in it, and
- * they are built from the same lists the rules read so a term added to one is
- * a reason recognised here on the same commit.
- *
- * A term taken out of one is the case that has to be said out loud, because
- * the same wiring drops its reason on the same commit. The rows already stored
- * under it are the whole point of taking the term out, and they are exactly
- * the rows that would stop being recognised the instant the term went - so
- * RETIRED_TERMS is read here beside the live lists, and a word on its way out
- * leaves its sentence readable for one sweep.
- *
- * The closure is the one rule here that stops applying without anybody editing
- * a list. A shop reopens, Google clears the status, the sourcing job writes the
- * new one onto the row, and the next sweep finds a business it has a reason to
- * write to again.
- *
- * `corporateReason` is deliberately absent, and it is the reason this is a set
- * of exact strings rather than a read of the 'too large: ' prefix. Its evidence
- * is the markup of the site rather than anything on the row, so `rowRuleOf`
- * answering null about such a business says only that the row does not carry
- * the evidence. Taking one back on that would revive it, fetch its site, find
- * the same signs, skip it again, and do the whole of that again on the next
- * run, forever. It is read further down instead, off the sentence itself, and
- * only where the words it names could not stop a page today - because they
- * have left the lists, or because what is left of them falls short of the
- * number it takes together. Either way that loop cannot start, because the
- * fetch that follows either finds nothing or finds something else and writes a
- * reason the read refuses.
- */
+// Every reason a row rule writes, spelled exactly as stored. RETIRED_TERMS is included so rows
+// stopped by a removed word can come back. corporateReason is left out on purpose (see below).
 const ROW_RULE_REASONS = new Set([
   HELD_REASON,
   STUDIO_REASON,
@@ -1237,31 +904,12 @@ const ROW_RULE_REASONS = new Set([
   ...CHAIN_BRANDS.flatMap(group => group.brands.map(brandReason)),
 ])
 
-/**
- * The one reason that cannot be enumerated, as the whole shape of it.
- *
- * `chainDomainReason` names a host and a count, and neither is drawn from a
- * list. Reading it back as a prefix would be enough for the sweep and too much
- * for anything else: a person typing 'chain domain, three of them' into the
- * console's Skip would have written a sentence the code then took as its own.
- * Matching the whole format costs nothing and leaves the free-text field free
- * text.
- */
+// The full shape of a chain-domain reason, matched whole so free text typed in the console's
+// Skip is never mistaken for it.
 const CHAIN_DOMAIN_REASON = /^chain domain: \S+ across \d+ towns$/
 
-/**
- * Whether a reason read off a site names nothing the lists still act on.
- *
- * Three guards, and each of them is holding something shut. Every sign named
- * has to be a hint or a word that has since stopped being one, and the hints
- * among them have to fall short of the number it takes, or the same page would
- * be stopped again today and reviving it would only cost a fetch. A reason
- * naming a mark or a hiring system is never taken back, because one of those
- * settles it on its own and no edit to the hints changes that. And a reason
- * naming as many signs as one prints is refused whatever they say, since the
- * enricher pools what several pages carry and a sentence that ran to the cap
- * may be hiding the fourth sign that decided it.
- */
+// Whether a site-signs reason names nothing the lists still act on. Refused if it names a mark,
+// a hiring host, enough hints to count, or as many signs as a reason shows (one may be hidden).
 function corporateReasonSpent(reason) {
   if (!reason.startsWith(CORPORATE_REASON_OPENS)) return false
   const signs = reason.slice(CORPORATE_REASON_OPENS.length).split(', ')
@@ -1271,25 +919,8 @@ function corporateReasonSpent(reason) {
   return signs.filter(sign => CORPORATE_HINTS.includes(sign)).length < HINTS_TOGETHER
 }
 
-/**
- * Whether a skip reason is one a row rule wrote.
- *
- * The console's own Skip writes whatever the person typed, and a business a
- * person took out of the pipeline stays out however the rules read it later.
- * That is the whole of what this separates: a reason the code composed can be
- * asked again, and a sentence somebody wrote cannot be.
- *
- * A reason from a rule that has since been reworded falls out of the set and
- * the row stays skipped, which is the safe direction for a test that decides
- * whether to start writing to somebody again.
- *
- * The third path is the one reason built from a site's own markup, and it is
- * read on its words rather than looked up, because the words it names are the
- * only evidence the row kept. It answers yes only where those words could not
- * stop a page today, whether because they have left the lists or because too
- * few of them are left to count together - which is the same question the set
- * answers for the rules that read a row.
- */
+// Whether a skip reason was written by a row rule (and so may be checked again). A reason a
+// person typed in the console's Skip is never taken back; an unknown reason keeps the row skipped.
 export function rowRuleWrote(reason) {
   const value = String(reason ?? '')
   if (!value) return false
