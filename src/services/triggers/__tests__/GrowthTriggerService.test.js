@@ -51,6 +51,6 @@ check('the growth source files only the businesses that are moving', async () =>
   same((await source.find({ now: NOW })).map(one => one.ref).join(' '), 'moving', 'filed')
 })
 
-await finish({ hint: 'src/adapters holds the triggers; a chain file holds the words.' })
+await finish({ hint: 'src/services/triggers holds the triggers; a chain file holds the words.' })
 
 console.log(`growth trigger: ${cases.length} checks passed`)

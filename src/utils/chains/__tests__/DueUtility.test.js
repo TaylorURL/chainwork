@@ -299,6 +299,6 @@ check('two runs over the same rows answer in the same order', () => {
   )
 })
 
-await finish({ hint: 'src/engine/due.js reads the days off each chain.' })
+await finish({ hint: 'src/utils/chains/DueUtility.js reads the days off each chain.' })
 
 console.log(`due: ${cases.length} checks passed`)

@@ -72,6 +72,6 @@ check('the listing source files only the listings with something missing', async
   same(found[0].source, 'listing', 'the source')
 })
 
-await finish({ hint: 'src/adapters holds the triggers; a chain file holds the words.' })
+await finish({ hint: 'src/services/triggers holds the triggers; a chain file holds the words.' })
 
 console.log(`listing trigger: ${cases.length} checks passed`)

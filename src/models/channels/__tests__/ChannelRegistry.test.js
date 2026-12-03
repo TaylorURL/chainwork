@@ -116,6 +116,8 @@ check('a refusal that closes the channel says so', () => {
   ok(shut.message.includes('limit is spent'), `it said ${JSON.stringify(shut.message)}`)
 })
 
-await finish({ hint: 'src/engine/channels.js holds the contract; the host writes the channels.' })
+await finish({
+  hint: 'src/models/channels/ChannelRegistry.js holds the contract; the host writes the channels.',
+})
 
 console.log(`channels: ${cases.length} checks passed`)

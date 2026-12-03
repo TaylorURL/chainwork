@@ -92,6 +92,6 @@ check('a host that owns nothing is an ordinary state', () => {
   same(heldDomainOf('asked-to-stop.example'), 'asked-to-stop.example', 'the requested list stands')
 })
 
-await finish({ hint: 'src/core/prospects/exclusions.js holds both lists.' })
+await finish({ hint: 'src/services/prospects/ExclusionService.js holds both lists.' })
 
 console.log(`own domains: ${cases.length} checks passed`)

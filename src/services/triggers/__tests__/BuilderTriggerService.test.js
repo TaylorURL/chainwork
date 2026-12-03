@@ -98,6 +98,6 @@ check('the builder source needs to be told how to read a page', async () =>
   ok(await refusal(() => builderSource({ rows: async () => [] })), 'it was built with no reader')
 )
 
-await finish({ hint: 'src/adapters holds the triggers; a chain file holds the words.' })
+await finish({ hint: 'src/services/triggers holds the triggers; a chain file holds the words.' })
 
 console.log(`builder trigger: ${cases.length} checks passed`)

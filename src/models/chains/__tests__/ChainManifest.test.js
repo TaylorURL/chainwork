@@ -285,6 +285,6 @@ check('fromRow refuses an unnamed column', async () =>
   ok(await refusal(() => fromRow('')), 'an empty column was accepted')
 )
 
-await finish({ hint: 'src/core/chains/manifest.js is what decides all of this.' })
+await finish({ hint: 'src/models/chains/ChainManifest.js is what decides all of this.' })
 
 console.log(`chain manifest: ${cases.length} checks passed`)

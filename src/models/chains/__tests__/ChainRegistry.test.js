@@ -276,6 +276,6 @@ check("a chain's own exit is carried onto the chain", () =>
   ok(BROKEN_SITE.exits.includes('cert_fixed'), 'the exit was dropped')
 )
 
-await finish({ hint: 'src/core/chains/registry.js derives all of this from the manifests.' })
+await finish({ hint: 'src/models/chains/ChainRegistry.js derives all of this from the manifests.' })
 
 console.log(`chain registry: ${cases.length} checks passed`)

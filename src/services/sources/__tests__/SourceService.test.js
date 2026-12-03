@@ -114,6 +114,8 @@ check('the first of a pair stands, since the host registered that order', () => 
   same(deduped([first, second])[0].payload.from, 'the map', 'the row kept')
 })
 
-await finish({ hint: 'src/engine/sources.js holds the shape; the host writes the sources.' })
+await finish({
+  hint: 'src/services/sources/SourceService.js holds the shape; the host writes the sources.',
+})
 
 console.log(`sources: ${cases.length} checks passed`)

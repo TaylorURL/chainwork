@@ -249,6 +249,8 @@ check('a sweep stops with a visit’s worth of time in hand rather than being ki
   ok(Date.now() - began < 2000, 'it ran past its own budget')
 })
 
-await finish({ hint: 'src/adapters/site-health judges a site; the chain writes the letter.' })
+await finish({
+  hint: 'src/services/triggers/SiteHealth*Service.js judge a site; the chain writes the letter.',
+})
 
 console.log(`site health: ${cases.length} checks passed`)

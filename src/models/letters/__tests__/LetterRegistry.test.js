@@ -237,7 +237,7 @@ check('a segment already empty may be changed freely', () => {
 })
 
 await finish({
-  hint: 'src/core/letters/registry.js holds the draw; the manifests hold the letters.',
+  hint: 'src/models/letters/LetterRegistry.js holds the draw; the manifests hold the letters.',
 })
 
 console.log(`letters: ${cases.length} checks passed`)

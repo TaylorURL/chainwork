@@ -52,6 +52,6 @@ check('the zone is refused once a time has been read in it', async () => {
   same(ZONE, 'America/New_York', 'the zone still in force')
 })
 
-await finish({ hint: 'src/core/zone.js holds the zone and closes it.' })
+await finish({ hint: 'src/utils/time/ZoneUtility.js holds the zone and closes it.' })
 
 console.log(`zone: ${cases.length} checks passed`)

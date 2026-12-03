@@ -118,6 +118,6 @@ check('every trigger plugs into one sweep', async () => {
   same(swept.ran.filter(one => one.error).length, 0, 'the sources that failed')
 })
 
-await finish({ hint: 'src/adapters holds the triggers; a chain file holds the words.' })
+await finish({ hint: 'src/services/triggers holds the triggers; a chain file holds the words.' })
 
 console.log(`reactivation trigger: ${cases.length} checks passed`)
