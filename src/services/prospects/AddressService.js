@@ -1,36 +1,5 @@
-/**
- * Whether an address can be written to at all, decided before anything is.
- *
- * Outreach addresses are scraped off a stranger's website rather than typed in
- * by the person who owns them, so a share of them are wrong: a mailbox that
- * was closed years ago, a domain that has lapsed, a pattern lifted out of a
- * page that was never an address. Writing to one is a hard bounce, and a hard
- * bounce is charged against the sending domain rather than against the
- * message, which puts the newsletter and the client mail on the same reputation
- * as the guess that failed.
- *
- * Three questions are asked in order, cheapest first. The shape of the address:
- * whether it parses, whether the mailbox is one that reaches a person rather
- * than a machine or a department, whether the domain is a throwaway, belongs
- * to a platform rather than to the business, or has been held off outreach by
- * hand. Then the domain's mail servers, which is the only one that costs a
- * network round trip and the only one that settles whether mail can be
- * delivered there at all.
- *
- * A check answers with one of three verdicts, and the third is what keeps a
- * real business from being written off by a bad afternoon on a resolver. A
- * domain that answers with no mail server is 'undeliverable' and stops being a
- * prospect. A resolver that times out is 'unknown': nothing is sent, nothing is
- * concluded, and the address is asked about again on the next run.
- *
- * Results are held in two places so a domain is resolved once rather than once
- * per address. The process map covers a single invocation, where the same
- * domain is asked about twice for every message: once before the draft is
- * written and again in front of the transport. The `outreach_domains` table
- * covers the next invocation, which on a serverless deployment is a fresh
- * process with an empty map, and the day's runs share their readings through
- * it.
- */
+// Decides whether an address can be written to before anything is sent. A hard bounce hurts the
+// sending domain's reputation. A DNS timeout gives 'unknown', so the address is tried next run.
 
 import { Resolver } from 'node:dns/promises'
 import { hostOf, platformOf } from '../../utils/prospects/PlatformUtility.js'
@@ -39,10 +8,7 @@ import { heldDomainOf } from './ExclusionService.js'
 /** The longest address any mail server accepts, from RFC 5321. */
 const ADDRESS_MAX = 254
 
-/**
- * Mailboxes that reach nobody. A machine sends from these and nothing arrives
- * at one, so an address at a business's real domain can still be a dead end.
- */
+/** Mailboxes that reach nobody (a machine sends from them), even at a business's real domain. */
 const UNREACHABLE_BOXES = new Set([
   'noreply',
   'no-reply',
@@ -57,22 +23,8 @@ const UNREACHABLE_BOXES = new Set([
   'root',
 ])
 
-/**
- * Mailboxes that reach a department rather than a person.
- *
- * Sales, support and the front desk are read by whoever is on shift. That is a
- * reason to prefer a name where the site prints one, and it is not a reason to
- * refuse the address: at the size of business this writes to the shift and the
- * owner are usually the same person. So these are ranked rather than held out,
- * and a site that prints nothing but a department has an address after all.
- *
- * A box is read by its parts, split on dots, dashes and underscores and
- * compared whole, so 'dispatch.corpuschristi' is dispatch and
- * 'csi-customer-service' is customer service. A box with no separators is
- * compared against its opening as well, which is how 'serviceusa' and
- * 'salesteam' read; the stems are long enough that no first name opens with
- * one.
- */
+// Mailboxes that reach a department. Ranked below a person, not refused. A box is split on
+// . - _ and compared whole; a box with no separators is also matched on DEPARTMENT_STEMS.
 const DEPARTMENT_BOXES = new Set([
   'admin',
   'administrator',
@@ -215,12 +167,7 @@ const DEPARTMENT_STEMS = [
   'webmaster',
 ]
 
-/**
- * Mailboxes a business publishes for anybody to write to. Whoever reads one
- * reads it as the shop's mail rather than their own, and a message meant for
- * the person who decides is not sent to a box that everybody opens, so these
- * are refused the same way a department's is.
- */
+/** Inboxes a business publishes for anyone to write to; ranked below a person's own address. */
 const GENERAL_BOXES = new Set([
   'info',
   'hello',
@@ -236,15 +183,8 @@ const GENERAL_BOXES = new Set([
   'general',
 ])
 
-/**
- * Who a mailbox reaches: 'unreachable' for a machine, 'department' for a desk,
- * 'general' for the business's open inbox, and 'person' for everything else,
- * which is where a name lands. Only the machine is refused; the other three
- * are written to, in that order of preference.
- *
- * @param {string} box The part before the at sign, in any casing.
- * @returns {'unreachable'|'department'|'general'|'person'}
- */
+// Who a mailbox reaches: 'unreachable' (a machine), 'department', 'general' (the shop's open
+// inbox) or 'person'. Only 'unreachable' is refused; the enricher prefers person, then general.
 export function mailboxKind(box) {
   const value = String(box ?? '')
     .trim()
@@ -258,14 +198,7 @@ export function mailboxKind(box) {
   return 'person'
 }
 
-/**
- * Domains handing out mailboxes that are thrown away within the hour.
- *
- * A business does not publish one of these, so an address at one came from a
- * form-filler or a scraped comment rather than from the company. The list is
- * the handful that turn up in practice; it is a filter on obvious rubbish and
- * not a register of every such service.
- */
+// Domains that hand out throwaway mailboxes. Only the ones seen in practice, not a full register.
 export const DISPOSABLE_DOMAINS = new Set([
   '10minutemail.com',
   'discard.email',
@@ -290,11 +223,7 @@ export const DISPOSABLE_DOMAINS = new Set([
   'yopmail.fr',
 ])
 
-/**
- * The address shape a mail server will route. Deliberately close to the one
- * the console and the contact form already hold each other to, with the
- * addition that a domain must carry a label after its last dot.
- */
+// The address shape a mail server will route; the domain must have a label after its last dot.
 const SHAPE = /^[^\s@]+@[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/
 
 /** A domain whose last label is letters, which every mail-carrying suffix is. */
@@ -304,7 +233,7 @@ const TLD = /\.[a-z]{2,}$/
 const SETTLED_MS = 30 * 24 * 60 * 60 * 1000
 /** How long an unsettled one stands, which is short enough to retry the same day. */
 const UNSETTLED_MS = 60 * 60 * 1000
-/** How long one resolver query is given, and how many times it is asked. */
+/** How long one DNS query may take, and how many times it is tried. */
 const DNS_TIMEOUT_MS = 4000
 const DNS_TRIES = 2
 
@@ -346,15 +275,8 @@ function mailboxOf(address) {
   return plus === -1 ? box : box.slice(0, plus)
 }
 
-/**
- * Everything that can be decided about an address without asking the network.
- *
- * Answers null when nothing here refuses it, which is what lets the caller read
- * a returned object as a refusal.
- *
- * @param {string} value An address, in any casing.
- * @returns {{verdict: string, reason: string}|null}
- */
+// Everything that can be decided about an address without the network.
+// Returns a refusal `{ verdict, reason }`, or null if nothing here refuses it.
 export function shapeOf(value) {
   const address = normalise(value)
   const refuse = reason => ({ verdict: 'undeliverable', reason })
@@ -370,26 +292,14 @@ export function shapeOf(value) {
   if (kind === 'unreachable') return refuse('role_box')
   if (DISPOSABLE_DOMAINS.has(domain)) return refuse('disposable')
 
-  // An address at a booking platform, a directory or a delivery service
-  // belongs to that company's support desk rather than to the business the
-  // listing is about, and writing to it is writing to the wrong company.
+  // An address at a booking platform, directory or delivery service reaches that company, not the business.
   if (platformOf(hostOf(`https://${domain}`))) return refuse('platform')
 
-  // A domain a person has held off outreach is refused here, in front of the
-  // queue and the transport both, so no mailbox at it is written to however
-  // it was found.
+  // A held domain is refused here, before both the queue and the transport.
   if (heldDomainOf(domain)) return refuse('held_domain')
 
-  // A department's box is written to. At the size of business this writes to,
-  // sales@ and admin@ and the owner are usually the same person reading the
-  // same inbox, and holding out for a published name discards most of the
-  // trade sites on the map: they print one address, and it is that one.
-  //
-  // Only a machine's box is refused on its name, above, because nobody reads
-  // it at all. Everything a person could open is written to, and which of them
-  // is preferred where a site prints several is the enricher's decision rather
-  // than a refusal here: `mailboxKind` still tells them apart, and
-  // api/outreach/enrich.js takes a name over an open inbox over a desk.
+  // Department and general inboxes are allowed: at small businesses the owner often reads them.
+  // The enricher prefers a person's name using `mailboxKind`.
   return null
 }
 
@@ -408,17 +318,8 @@ function dns() {
   return resolver
 }
 
-/**
- * Whether a domain has a mail server, asked of DNS.
- *
- * A name that does not exist and a name with no mail server are both settled
- * answers, and neither can receive mail. Everything else a resolver says is a
- * resolver having a bad moment, which is not a fact about the domain.
- *
- * @param {string} domain
- * @param {(name: string) => Promise<object[]>} [resolveMx] The lookup to use.
- * @returns {Promise<{verdict: string, reason: string|null}>}
- */
+// Whether a domain has a mail server. "No such name" and "no mail server" are final answers;
+// any other resolver error gives 'unknown', since it says nothing about the domain.
 export async function mxFor(domain, resolveMx) {
   const lookup = resolveMx ?? (name => dns().resolveMx(name))
   try {
@@ -464,21 +365,8 @@ async function store(db, domain, result, now) {
   if (error) console.error('outreach address: caching %s: %s', domain, error.message)
 }
 
-/**
- * Whether one address may be written to.
- *
- * The shape is settled first and costs nothing, so a mailbox that reaches
- * nobody never becomes a DNS query. The domain reading is taken once and shared
- * by every address at it, from the process map where this invocation has
- * already asked and from `outreach_domains` where an earlier one did.
- *
- * @param {object|null} db A service-role client, or null to check without a cache.
- * @param {string} value The address, in any casing.
- * @param {object} [options]
- * @param {number} [options.now] The instant readings are aged against.
- * @param {(name: string) => Promise<object[]>} [options.resolveMx] The lookup to use.
- * @returns {Promise<{verdict: string, reason: string|null, domain: string}>}
- */
+// Whether one address may be written to: 'deliverable', 'undeliverable' or 'unknown'. Checks
+// the shape first (free), then the domain's mail servers, cached in memory and in `outreach_domains`.
 export async function checkAddress(db, value, options = {}) {
   const now = options.now ?? Date.now()
   const address = normalise(value)
@@ -504,15 +392,8 @@ export async function checkAddress(db, value, options = {}) {
   return { ...result, domain }
 }
 
-/**
- * The same check, raising rather than answering.
- *
- * This is what stands in front of the transport. A send path that calls it
- * first cannot write to an address that has not passed, whatever the caller
- * did or did not do beforehand.
- *
- * @throws {Undeliverable} When the address is refused or cannot be settled.
- */
+// checkAddress, but throws Undeliverable unless the verdict is 'deliverable'.
+// Call it right before sending, so nothing can send to an address that didn't pass.
 export async function assertDeliverable(db, value, options = {}) {
   const check = await checkAddress(db, value, options)
   if (check.verdict !== 'deliverable') throw new Undeliverable(normalise(value), check)
