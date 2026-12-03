@@ -24,7 +24,7 @@ export * from './utils/prospects/OpportunityUtility.js'
 export * from './utils/prospects/SegmentUtility.js'
 export * from './utils/prospects/PlatformUtility.js'
 export * from './core/prospects/youth.js'
-export * from './core/prospects/stages.js'
+export * from './constants/prospects/StageConstants.js'
 export * from './utils/prospects/MapUtility.js'
 export * from './utils/prospects/LawsuitUtility.js'
 
