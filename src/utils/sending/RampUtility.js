@@ -59,7 +59,7 @@ import {
   RAMP_STEP_MIN,
   RAMP_STEP_SHARE,
 } from '../../constants/sending/SendLimitConstants.js'
-import { localDay, sendsOn } from '../../core/sending/schedule.js'
+import { localDay, sendsOn } from './ScheduleUtility.js'
 import { dayIn } from '../time/ZoneUtility.js'
 
 /** The highest cap the ramp will move to unattended. */

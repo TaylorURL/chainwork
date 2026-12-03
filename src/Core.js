@@ -29,7 +29,7 @@ export * from './utils/prospects/MapUtility.js'
 export * from './utils/prospects/LawsuitUtility.js'
 
 export * from './constants/sending/SendLimitConstants.js'
-export * from './core/sending/schedule.js'
+export * from './utils/sending/ScheduleUtility.js'
 export * from './utils/sending/RampUtility.js'
 export * from './utils/sending/RankUtility.js'
 export * from './utils/sending/ReplyUtility.js'

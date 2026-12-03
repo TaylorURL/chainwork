@@ -48,7 +48,7 @@
  */
 
 import { readAll } from '../../services/db/RowService.js'
-import { localDay } from './schedule.js'
+import { localDay } from '../../utils/sending/ScheduleUtility.js'
 
 /** The most letters an address sends a day once it is warm. */
 export const SENDER_DAILY = 30

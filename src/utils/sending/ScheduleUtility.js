@@ -18,7 +18,7 @@
  * what lets a whole day be walked through in a test.
  */
 
-import { clockIn, instantOf, ZONE } from '../../utils/time/ZoneUtility.js'
+import { clockIn, instantOf, ZONE } from '../time/ZoneUtility.js'
 import { SEND_PER_RUN_MAX } from '../../constants/sending/SendLimitConstants.js'
 
 // Carried through so a caller reading the window takes the zone from the same
