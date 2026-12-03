@@ -1,26 +1,5 @@
-/**
- * What is missing from a business's map listing.
- *
- * A letter about one named fault on somebody's own listing beats a letter
- * about a score, because the reader can check it in ten seconds and it is
- * theirs. Every fault here is read off columns a map sweep already stores, so
- * the trigger costs nothing at the map and needs no second account anywhere.
- *
- * ## The order
- *
- * A listing with several faults is written to about the one the owner would
- * fix first, which is the one a customer notices: no site at all, then no
- * photographs, then no reviews. A listing marked closed that is not closed is
- * ahead of all of them, because it is the one fault that is actively losing
- * the business its customers.
- *
- * ## What is not a fault
- *
- * A listing that is genuinely closed is not a lead. Neither is one nobody has
- * swept properly - a row with no review count at all has not been read rather
- * than having no reviews, and writing to it would be a letter about a figure
- * nobody has.
- */
+// What is missing from a business's map listing, read from columns the map sweep already stores.
+// Faults are reported worst first; a closed listing or one with no review count is never a lead.
 
 import { CLOSED_FOR_GOOD, CLOSED_FOR_NOW } from '../../utils/prospects/YouthUtility.js'
 
@@ -33,12 +12,8 @@ export const REVIEWS_EXPECTED = 5
 /** The faults, worst first, which is the order they are reported in. */
 export const LISTING_FAULTS = Object.freeze(['marked-closed', 'no-site', 'no-photos', 'no-reviews'])
 
-/**
- * What a listing says when it is shut, read off the same list the rest of the
- * package reads. Both spellings of the permanent one are on it: Google's
- * places data has used each over the life of the API, and a judge that knew
- * one of them would write to a business that had shut under the other.
- */
+// Closed statuses come from the shared lists, which hold both spellings Google has used
+// for a permanent closure.
 const shutForGood = status => CLOSED_FOR_GOOD.includes(status)
 const shutForNow = status => CLOSED_FOR_NOW.includes(status)
 
@@ -49,12 +24,7 @@ const photosOn = row => {
   return null
 }
 
-/**
- * What is wrong with one listing, or null where nothing is.
- *
- * @param {object} row A business as a map sweep stores it.
- * @returns {{fault: string, says: string}|null}
- */
+/** What is wrong with one listing (`{ fault, says }`), or null. */
 export function listingFaultOf(row) {
   const status = String(row?.business_status ?? '').toUpperCase()
   if (shutForGood(status)) return null
@@ -81,8 +51,7 @@ export function listingFaultOf(row) {
   }
 
   const reviews = row?.rating_count
-  // A row with no count has not been read, which is a different thing from a
-  // business with no reviews. Writing to it would name a figure nobody has.
+  // A row with no review count hasn't been read, which isn't the same as having no reviews.
   if (Number.isInteger(reviews) && reviews < REVIEWS_EXPECTED) {
     return {
       fault: 'no-reviews',
@@ -96,11 +65,7 @@ export function listingFaultOf(row) {
   return null
 }
 
-/**
- * The source that files the listings with something missing.
- *
- * @param {{id?: string, source?: string, rows: Function}} what
- */
+/** The source that files the listings with something missing. `rows` returns the listings. */
 export function listingSource({ id = 'listing', source = 'listing', rows }) {
   if (typeof rows !== 'function') {
     throw new TypeError('listingSource needs `rows`, which answers the listings to read')

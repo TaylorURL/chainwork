@@ -1,34 +1,5 @@
-/**
- * How a step reaches somebody, and who it hands that to.
- *
- * A chain's step names a channel - 'email', 'call', 'sms', 'post',
- * 'retarget' - and a channel is whatever the host registers under that name. A
- * letter goes to a mail server, a call goes onto a phone desk, a printed
- * preview goes into a queue somebody collects from. None of that is this
- * package's business, so none of it is in here: a channel is an object with an
- * id and a `send`, and the host writes it.
- *
- * ## Why the check is at startup
- *
- * A chain naming a channel nothing can send is a step that would fail on one
- * business at a time, months after the chain was written, at a point where the
- * failure reads as a bad row. `assertChannelsFor` is given the chains and the
- * registered channels and refuses the pair outright, so the fault arrives when
- * the host starts rather than when a business was due a call.
- *
- * ## What a channel is handed
- *
- * `send(link)` takes one link - the business, the chain, the step, and the
- * rendered words where the step has any - and answers how it went. It is the
- * only place in a run that reaches anything outside the process, which is what
- * keeps the rest of the engine answerable in a test.
- *
- * A channel that throws has refused one link. A channel that throws something
- * carrying `stop: true` has refused every link after it as well - a mail server
- * that has shut the mailbox, a desk that has gone offline - and the run stops
- * offering rather than knocking on a closed door. That distinction is the whole
- * of why this is not just a function call.
- */
+// A channel is an object with a `send(link)` that the host registers under a step's channel name.
+// It is the only part of a run that reaches outside the process. Throwing with `stop: true` ends the run.
 
 import { CHANNELS } from '../chains/ChainManifest.js'
 
@@ -46,11 +17,7 @@ function checkChannel(id, channel, faults) {
   }
 }
 
-/**
- * The channels a host has, checked and frozen.
- *
- * @param {Record<string, {send: Function, name?: string}>} channels
- */
+/** Checks the host's channels (each with a `send`) and returns them frozen. */
 export function createChannels(channels) {
   const faults = []
   if (!channels || typeof channels !== 'object') {
@@ -81,13 +48,8 @@ export function createChannels(channels) {
   })
 }
 
-/**
- * Refuses the chains outright where one names a channel the host has not
- * registered, and says which chain, which step and which channel.
- *
- * @param {ReadonlyArray<object>} chains
- * @param {{has: (id: string) => boolean}} channels
- */
+// Throws if any chain names a channel the host hasn't registered, naming the chain, step and
+// channel. Call it at host startup so the fault shows then, not when a business is due.
 export function assertChannelsFor(chains, channels) {
   const faults = []
   for (const chain of chains ?? []) {
@@ -107,14 +69,8 @@ export function assertChannelsFor(chains, channels) {
   }
 }
 
-/**
- * Thrown by a channel that has refused not only this link but every link after
- * it: a mail server that has shut the mailbox, a desk that has gone offline.
- *
- * A run that meets one stops offering. The link it was carrying is put back
- * where it was waiting rather than filed as a failure, because nothing was
- * handed anywhere.
- */
+// Thrown by a channel that refuses this link and every link after it (a closed mailbox, an offline
+// desk). The run stops, and the link goes back to waiting instead of being marked failed.
 export class ChannelClosed extends Error {
   constructor(reason, { until = null } = {}) {
     super(`the channel is closed: ${reason}`)
