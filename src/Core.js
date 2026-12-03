@@ -32,7 +32,7 @@ export * from './constants/sending/SendLimitConstants.js'
 export * from './core/sending/schedule.js'
 export * from './utils/sending/RampUtility.js'
 export * from './utils/sending/RankUtility.js'
-export * from './core/sending/replies.js'
+export * from './utils/sending/ReplyUtility.js'
 
 export * from './models/letters/LetterRegistry.js'
 export * from './models/chains/ChainManifest.js'
