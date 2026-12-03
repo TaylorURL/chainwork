@@ -1,55 +1,5 @@
-/**
- * Where the day's sending cap goes next.
- *
- * A ceiling reached by somebody raising a number every morning is a ceiling
- * never reached, and a ramp nobody holds is a sending domain burned on the
- * morning nobody looked. So the cap climbs on its own while the trailing
- * bounce rate stays clean, stands still while anything is marginal, and comes
- * back down and stops when the rate breaches.
- *
- * The decision is here rather than in the route because it is arithmetic over
- * four numbers and a date, and arithmetic that decides how much mail leaves a
- * domain should be readable without a database in front of it. The route reads
- * the settings row and the bounce record, hands both to `decide`, and writes
- * back whatever comes out.
- *
- * Two things bound the climb and they are not the same thing:
- *
- *   RAMP_BLIND_MAX    how far the evidence available here reaches
- *   ramp_floor        the highest cap this ramp has watched a clean day at
- *
- * The first is a constant and the second is written as the ramp goes, which is
- * what gives a rollback somewhere honest to roll back to.
- *
- * Neither is a ceiling on the cap itself. Nothing stops a person setting the
- * cap in the console wherever they want it, and a cap set above RAMP_BLIND_MAX
- * simply leaves the ramp holding: it will still roll that cap back on a breach,
- * but it will not climb any further on its own.
- *
- * ## The day whose numbers are not yet in
- *
- * Today is never read. It is incomplete by construction at any hour the job
- * could fire, and a partial day of sending against a full day of bounces is a
- * rate that flatters. Excluding it by date rather than by trusting the cron
- * means a run started by hand at noon reads the same days as the scheduled one
- * before dawn.
- *
- * A closed day's notices are in: hard bounces come back at the transport or as
- * a DSN, api/outreach/watch.js reads the mailbox hourly, and the last send of a
- * day is fifteen hours before the ramp looks at it.
- *
- * ## The complaint half
- *
- * There is no complaint rate and there is no way to get one. Gmail SMTP runs no
- * feedback loop, so a reader marking a cold message as spam tells Google and
- * tells this side nothing; outreach_messages has no column for it and nothing
- * writes one. Google Postmaster Tools is the only route and it is not set up.
- *
- * So the ramp does not pretend to check one. It climbs to RAMP_BLIND_MAX, which
- * is as far as hard bounces alone can justify, and stops there saying why. The
- * range above that is decided by sender reputation rather than by list quality,
- * and reputation is the half with no reading behind it.
- */
+// Decides the day's sending cap: up while the trailing bounce rate is clean, back down and stopped on a
+// breach. Only hard bounces can be read (no complaint signal), so the climb stops at RAMP_BLIND_MAX.
 
 import {
   BOUNCE_ROLLS_BACK_OVER,
@@ -65,12 +15,7 @@ import { dayIn } from '../time/ZoneUtility.js'
 /** The highest cap the ramp will move to unattended. */
 export const RAMP_CEILING = RAMP_BLIND_MAX
 
-/**
- * How far the cap moves when it moves.
- *
- * @param {number} cap Where it is now.
- * @returns {number} Where it goes, never past RAMP_CEILING.
- */
+/** The cap after one step up, never past RAMP_CEILING. */
 export function stepTo(cap) {
   const step = Math.max(RAMP_STEP_MIN, Math.round(cap * RAMP_STEP_SHARE))
   return Math.min(cap + step, RAMP_CEILING)
@@ -79,33 +24,13 @@ export function stepTo(cap) {
 /** A percentage as it is written into a run's note. */
 const pct = rate => `${rate.toFixed(1)}%`
 
-/**
- * The sending days the decision is taken over, which is every closed one.
- *
- * @param {object[]} days One row per day, oldest first.
- * @param {string} today The local date, which is the one left out.
- */
+/** Every closed sending day; today is left out because its bounces aren't in yet. */
 function closedDays(days, today) {
   return (days || []).filter(day => day.date < today)
 }
 
-/**
- * What to do with the cap, given the state and the record.
- *
- * @param {object} input
- * @param {number} input.cap The cap in force.
- * @param {number} input.floor The highest cap a clean day has been seen at.
- * @param {string|null} input.steppedOn The local date the cap last moved on.
- * @param {string|null} input.haltedAt When the climb was stopped, or null.
- * @param {boolean} input.sending Whether messages are actually leaving.
- * @param {boolean} input.enabled Whether the ramp is switched on.
- * @param {object} input.record What lib/outreach/sending/bounces.js read.
- * @param {Date} [input.now] The moment being decided at.
- * @returns {{action: 'step'|'hold'|'roll-back', cap: number, floor: number,
- *   note: string, reading: object, halt: boolean}} `cap` is where it should be
- *   left, which equals the cap in force on a hold. `reading.today` is the local
- *   date the decision was taken on, which is the one a step is recorded under.
- */
+// What to do with the cap: 'step', 'hold' or 'roll-back', with the new cap and a note.
+// `record` is the host's bounce record; `reading.today` is the date a step is recorded under.
 export function decide({
   cap,
   floor,
@@ -122,9 +47,7 @@ export function decide({
   const bounced = days.reduce((total, day) => total + day.bounced, 0)
   const rate = sent ? (bounced / sent) * 100 : null
 
-  // cap_before rather than cap, because the caller spreads this beside the cap
-  // the decision arrived at, and a run that reports one figure called cap says
-  // nothing about whether it moved.
+  // Named cap_before because the caller puts this next to the new cap.
   const reading = {
     today,
     days: days.length,
@@ -147,13 +70,9 @@ export function decide({
     )
   }
 
-  // A breach is answered before anything else, including a window too thin to
-  // step on. Thin data is a reason not to climb; it is never a reason to leave
-  // the cap where a bounce has just been read.
+  // A breach is handled first, even when there are too few sends to step on.
   if (rate !== null && rate > BOUNCE_ROLLS_BACK_OVER) {
-    // Never upward. A cap set below the floor by hand was set there on purpose,
-    // and a rollback that raised it would be the ramp overruling a person at
-    // the worst possible moment.
+    // Never upward: a cap set below the floor by hand was set there on purpose.
     const back = Math.min(cap, floor)
     return {
       action: 'roll-back',
@@ -209,8 +128,7 @@ export function decide({
   return {
     action: 'step',
     cap: next,
-    // The cap being left behind is the one a clean day was actually read at,
-    // so it is what a later breach returns to.
+    // The cap a clean day was read at becomes the floor a later breach rolls back to.
     floor: cap,
     note:
       `${pct(rate)} of ${sent} sends bounced across ${days.length} days, under the ` +
